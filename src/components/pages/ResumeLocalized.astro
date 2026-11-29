@@ -1,0 +1,181 @@
+---
+/**
+ * The resume in Persian or Arabic (/fa/about/resume/, /ar/about/resume/).
+ * Same sections and the same facts as the English page; the copy comes from
+ * src/i18n/resume.ts, the data (roles, systems, books, results, tools) from
+ * the same content collections and site.ts as the English page. Names of
+ * companies, systems, books and tools stay in English.
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHero from '@components/PageHero.astro';
+import Section from '@components/Section.astro';
+import Portrait from '@components/Portrait.astro';
+import Button from '@components/Button.astro';
+import { SITE, RESULTS } from '@lib/site';
+import { RESUME_COPY } from '../../i18n/resume';
+import { digits } from '../../i18n/locales';
+
+interface Props {
+  lang: 'fa' | 'ar';
+}
+
+const { lang } = Astro.props;
+const t = RESUME_COPY[lang];
+const n = (s: string) => digits(s, lang);
+
+const experience = (await getCollection('experience', ({ data }) => !data.draft)).sort((a, b) => b.data.startDate.valueOf() - a.data.startDate.valueOf());
+const systems = (await getCollection('projects', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+const books = (await getCollection('books', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+const tools = [...new Set(systems.flatMap((s) => s.data.tools))];
+
+const month = (d: Date) => d.toLocaleDateString(t.dateLocale, { year: 'numeric', month: 'long', timeZone: 'UTC' });
+const range = (start: Date, end?: Date) => `${month(start)}${lang === 'fa' ? ' تا ' : ' – '}${end ? month(end) : t.present}`;
+---
+
+<BaseLayout title={t.title} description={t.description} lang={lang}>
+  <PageHero kicker={t.kicker} title={t.name} subtitle={t.summary} />
+
+  <Section id="profile" number={n('01')} kicker={t.sections.profile} tone="dim" reveal>
+    <div class="grid gap-10 lg:grid-cols-12 lg:gap-12">
+      <div class="lg:col-span-3">
+        <Portrait class="max-w-72" />
+      </div>
+      <div class="max-w-(--container-prose) space-y-6 text-lg text-body lg:col-span-9">
+        {t.profile.map((p) => <p>{p}</p>)}
+      </div>
+    </div>
+  </Section>
+
+  <Section id="practice" kicker={t.sections.practice} heading={t.headings.practice} tone="dark" reveal>
+    <p class="max-w-2xl text-lg text-on-dark-muted">{t.practice}</p>
+  </Section>
+
+  <Section number={n('02')} kicker={t.sections.areas} heading={t.headings.areas} reveal>
+    <ol class="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+      {t.areas.map((area, i) => (
+        <li class="border-t border-line pt-4">
+          <div class="flex flex-wrap items-baseline gap-2">
+            <span class="text-[12px] text-meta">{n(String(i + 1).padStart(2, '0'))}</span>
+            <p class="font-display text-lg font-extrabold text-ink">{area.title}</p>
+            {area.core && <span class="label border border-accent-ink px-2 py-0.5 text-[11px] text-accent-ink">{t.coreTag}</span>}
+          </div>
+          <p class="mt-1 text-[13px] text-meta">{area.tags}</p>
+          <p class="mt-1.5 text-base text-body">{area.description}</p>
+        </li>
+      ))}
+    </ol>
+  </Section>
+
+  <Section id="career" number={n('03')} kicker={t.sections.career} heading={t.headings.career} reveal>
+    <ol class="flex flex-col divide-y divide-line border-t border-line">
+      {experience.map((item) => {
+        const tr = t.experience[item.id];
+        return (
+          <li class="grid gap-1 py-6 sm:grid-cols-[13rem_1fr] sm:gap-6">
+            <p class="text-[13px] text-meta">{range(item.data.startDate, item.data.endDate)}</p>
+            <div>
+              <h3 class="font-display text-lg font-extrabold text-ink">{tr?.role ?? item.data.role}</h3>
+              <p class="text-base text-body">
+                <span class="ltr">{item.data.organization}</span>
+                <span class="text-meta"> · {tr?.location ?? item.data.location}</span>
+              </p>
+              <p class="mt-2 text-base text-body">{tr?.summary ?? item.data.summary}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  </Section>
+
+  <Section id="achievements" number={n('04')} kicker={t.sections.results} heading={t.headings.results} tone="dim" reveal>
+    <div class="grid gap-8 md:grid-cols-3">
+      {RESULTS.map((r, i) => (
+        <div class="border-t-2 border-ink pt-5">
+          <p class="ltr text-start font-display text-5xl font-extrabold text-accent-ink">{n(r.metric)}</p>
+          <p class="mt-3 text-base text-body">{t.results[i]?.detail ?? r.detail}</p>
+          <p class="ltr mt-3 text-start text-[13px] text-meta">{r.source}</p>
+        </div>
+      ))}
+    </div>
+    <p class="mt-10 max-w-2xl text-sm text-meta">{t.resultsNote}</p>
+  </Section>
+
+  {systems.length > 0 && (
+    <Section id="systems-projects" number={n('05')} kicker={t.sections.systems} heading={t.headings.systems} reveal>
+      <p class="-mt-6 mb-6 text-sm text-meta lg:-mt-10">{t.englishNote}</p>
+      <ol class="divide-y divide-line border-t-2 border-ink">
+        {systems.map((project, i) => (
+          <li class="grid items-baseline gap-2 py-5 sm:grid-cols-[3rem_1fr_14rem_8rem] sm:gap-4">
+            <span class="text-[13px] text-meta">{n(String(i + 1).padStart(2, '0'))}</span>
+            <a href={`/about/work/${project.id}/`} hreflang="en" class="ltr text-start font-display text-lg font-extrabold text-ink hover:text-accent-ink">{project.data.title}</a>
+            <span class="text-sm text-body">{t.systemTypes[project.data.previewType ?? 'dashboard']}</span>
+            <span class="label text-[11px] text-accent-ink">{t.systemCols.built}</span>
+          </li>
+        ))}
+      </ol>
+    </Section>
+  )}
+
+  <Section id="certifications" number={n('06')} kicker={t.sections.certifications} heading={t.headings.certifications} tone="dim" reveal>
+    <ul class="space-y-3">
+      {t.certifications.map((cert) => (
+        <li class="border-t border-line pt-3 text-base text-body">{cert}</li>
+      ))}
+    </ul>
+  </Section>
+
+  {books.length > 0 && (
+    <Section id="books" number={n('07')} kicker={t.sections.books} heading={t.headings.books} reveal>
+      <ul class="grid gap-6 sm:grid-cols-3">
+        {books.map((book, i) => (
+          <li class="border border-line p-5">
+            <p class="text-[13px] text-meta">{n(String(i + 1).padStart(2, '0'))} · {n(book.data.year ?? '')} · {t.languagesOfBooks[book.data.language ?? ''] ?? book.data.language}</p>
+            <p class="ltr mt-2 text-start font-display text-lg font-extrabold text-ink">{book.data.title}</p>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )}
+
+  <Section id="education" number={n('08')} kicker={t.sections.education} heading={t.headings.education} tone="dim" reveal>
+    <ul class="space-y-4">
+      {t.education.map((edu) => (
+        <li class="border-t border-line pt-4">
+          <p class="font-display text-lg font-extrabold text-ink">{edu.institution}</p>
+          <p class="text-base text-body">{edu.program}</p>
+          <p class="text-[13px] text-meta">{edu.location} · {edu.period}</p>
+        </li>
+      ))}
+    </ul>
+  </Section>
+
+  <Section id="tools" number={n('09')} kicker={t.sections.tools} heading={t.headings.tools} reveal>
+    <ul class="ltr flex flex-wrap gap-2">
+      {tools.map((tool) => (
+        <li class="border border-line px-2.5 py-1 text-[12px] text-body">{tool}</li>
+      ))}
+    </ul>
+  </Section>
+
+  <Section id="languages" number={n('10')} kicker={t.sections.languages} heading={t.headings.languages} tone="dim" reveal>
+    <ul class="flex flex-wrap gap-10">
+      {t.spoken.map((l) => (
+        <li>
+          <p class="font-display text-lg font-extrabold text-ink">{l.language}</p>
+          <p class="text-[13px] text-meta">{l.level}</p>
+        </li>
+      ))}
+    </ul>
+  </Section>
+
+  <Section tone="dark" reveal>
+    <div class="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between">
+      <p class="max-w-md text-lg text-on-dark-muted">{t.cta.text}</p>
+      <div class="flex flex-wrap gap-3">
+        <Button href={SITE.cvUrl} external arrow data-cta="resume-download-cv">{t.cta.cv}</Button>
+        <Button href="/contact/" variant="secondary" data-cta="resume-contact">{t.cta.contact}</Button>
+      </div>
+    </div>
+  </Section>
+</BaseLayout>

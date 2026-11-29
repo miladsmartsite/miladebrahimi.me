@@ -39,7 +39,7 @@ const base =
   'group/btn inline-flex items-center justify-center gap-2.5 font-body font-semibold transition-colors duration-(--duration-fast) focus-visible:outline-2 focus-visible:outline-offset-3';
 const sizes: Record<string, string> = {
   default: 'min-h-12 px-6 text-[15px]',
-  small: 'min-h-10 px-4 text-[13px] tracking-[0.04em]',
+  small: 'min-h-10 whitespace-nowrap px-4 text-[13px] tracking-[0.04em]',
 };
 const variants: Record<string, string> = {
   primary: 'border-2 border-accent bg-accent text-ink hover:bg-paper hover:border-paper',
@@ -64,7 +64,7 @@ const classes = [base, variant === 'ghost' ? '' : sizes[size], variants[variant]
     >
       <slot />
       {arrow && (
-        <span aria-hidden="true" class="transition-transform duration-(--duration-fast) group-hover/btn:translate-x-1">
+        <span aria-hidden="true" class="flip-rtl transition-transform duration-(--duration-fast) group-hover/btn:translate-x-1 rtl:group-hover/btn:-translate-x-1">
           →
         </span>
       )}
@@ -73,7 +73,7 @@ const classes = [base, variant === 'ghost' ? '' : sizes[size], variants[variant]
     <button type={type} class={classes} {...rest}>
       <slot />
       {arrow && (
-        <span aria-hidden="true" class="transition-transform duration-(--duration-fast) group-hover/btn:translate-x-1">
+        <span aria-hidden="true" class="flip-rtl transition-transform duration-(--duration-fast) group-hover/btn:translate-x-1 rtl:group-hover/btn:-translate-x-1">
           →
         </span>
       )}

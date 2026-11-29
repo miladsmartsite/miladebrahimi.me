@@ -1,20 +1,33 @@
 ---
 /**
  * Footer: the large wordmark and tagline, the free-worksheet invitation,
- * and three short link columns. Only real channels are listed.
+ * and three short link columns. Only real channels are listed. Persian and
+ * Arabic pages get translated labels; untranslated destinations are marked "EN".
  */
 import Wordmark from '@components/Wordmark.astro';
 import Button from '@components/Button.astro';
 import { SITE, NAV_ITEMS, SOCIAL_LINKS, YOUTUBE } from '@lib/site';
+import { digits, isTranslated, localize, type Lang } from '../i18n/locales';
+import { UI } from '../i18n/ui';
 
-const year = new Date().getFullYear();
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = UI[lang];
+const f = t.footer;
+const year = digits(String(new Date().getFullYear()), lang);
+const NAV_KEYS = ['start', 'videos', 'ideas', 'books', 'coaching', 'about'] as const;
+const link = (label: string, href: string) => ({ label, href: localize(href, lang), english: lang !== 'en' && !isTranslated(href) && href !== '/rss.xml' });
+const explore = NAV_ITEMS.map((item, i) => link(t.nav[NAV_KEYS[i]], item.href));
 const more = [
-  { label: 'Balance Wheel (online)', href: '/balance-wheel/' },
-  { label: 'Newsletter', href: '/newsletter/' },
-  { label: 'Work & resume', href: '/about/resume/' },
-  { label: 'Contact', href: '/contact/' },
-  { label: 'Privacy', href: '/privacy/' },
-  { label: 'RSS', href: '/rss.xml' },
+  link(f.wheel, '/balance-wheel/'),
+  link(f.newsletter, '/newsletter/'),
+  link(f.workResume, '/about/resume/'),
+  link(f.contact, '/contact/'),
+  link(f.privacy, '/privacy/'),
+  { label: 'RSS', href: '/rss.xml', english: false },
 ];
 ---
 
@@ -22,58 +35,56 @@ const more = [
   <div class="mx-auto max-w-(--container-wide) px-5 py-16 sm:px-8 sm:py-20">
     <div class="grid gap-14 lg:grid-cols-12 lg:gap-8">
       <div class="lg:col-span-5">
-        <a href="/" aria-label="Home" class="inline-flex">
+        <a href={localize('/', lang)} aria-label={t.homeLabel} class="ltr inline-flex">
           <Wordmark size="large" />
         </a>
-        <p class="mt-8 max-w-sm text-on-dark-muted">
-          One practical idea a day from my books, on YouTube. Start with the free Balance Wheel worksheet.
-        </p>
+        <p class="mt-8 max-w-sm text-on-dark-muted">{f.blurb}</p>
         <div class="mt-6">
-          <Button href="/start/" arrow data-cta="footer-worksheet">Get the free worksheet</Button>
+          <Button href="/start/" arrow data-cta="footer-worksheet">{t.getWorksheet}</Button>
         </div>
       </div>
 
-      <nav aria-label="Explore" class="lg:col-span-2 lg:col-start-7">
-        <p class="label text-accent">Explore</p>
+      <nav aria-label={f.explore} class="lg:col-span-2 lg:col-start-7">
+        <p class="label text-accent">{f.explore}</p>
         <ul class="mt-4 flex flex-col">
-          {NAV_ITEMS.map((item) => (
-            <li><a href={item.href} class="flex min-h-10 items-center text-on-dark-muted transition-colors hover:text-paper">{item.label}</a></li>
+          {explore.map((item) => (
+            <li><a href={item.href} hreflang={item.english ? 'en' : undefined} class="flex min-h-10 items-center gap-1.5 text-on-dark-muted transition-colors hover:text-paper">{item.label}{item.english && <span class="ltr text-[10px] opacity-70">EN</span>}</a></li>
           ))}
         </ul>
       </nav>
 
-      <nav aria-label="More" class="lg:col-span-2">
-        <p class="label text-accent">More</p>
+      <nav aria-label={f.more} class="lg:col-span-2">
+        <p class="label text-accent">{f.more}</p>
         <ul class="mt-4 flex flex-col">
           {more.map((item) => (
-            <li><a href={item.href} class="flex min-h-10 items-center text-on-dark-muted transition-colors hover:text-paper">{item.label}</a></li>
+            <li><a href={item.href} hreflang={item.english ? 'en' : undefined} class="flex min-h-10 items-center gap-1.5 text-on-dark-muted transition-colors hover:text-paper">{item.label}{item.english && <span class="ltr text-[10px] opacity-70">EN</span>}</a></li>
           ))}
         </ul>
       </nav>
 
       <div class="lg:col-span-2">
-        <p class="label text-accent">Follow</p>
+        <p class="label text-accent">{f.follow}</p>
         <ul class="mt-4 flex flex-col">
           {SOCIAL_LINKS.map((s) => (
             <li>
-              <a href={s.href} target="_blank" rel="noopener noreferrer" data-cta={`footer-${s.label.toLowerCase()}`} class="flex min-h-10 items-center text-on-dark-muted transition-colors hover:text-paper">
+              <a href={s.href} target="_blank" rel="noopener noreferrer" data-cta={`footer-${s.label.toLowerCase()}`} class="ltr flex min-h-10 items-center text-on-dark-muted transition-colors hover:text-paper">
                 {s.label}
               </a>
             </li>
           ))}
           <li>
             <a href={`mailto:${SITE.contactEmail}`} data-cta="footer-email" class="flex min-h-10 items-center break-all text-on-dark-muted transition-colors hover:text-paper">
-              Email
+              {f.email}
             </a>
           </li>
         </ul>
-        <p class="mt-4 text-sm text-on-dark-muted">{YOUTUBE.handle}</p>
+        <p class="ltr mt-4 text-sm text-on-dark-muted">{YOUTUBE.handle}</p>
       </div>
     </div>
 
     <div class="mt-16 flex flex-col gap-2 border-t border-on-dark-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-      <p class="label text-on-dark-muted">&copy; {year} {SITE.name} · Muscat, Oman</p>
-      <p class="label text-on-dark-muted">Engineer your time · Coach yourself · Live in balance</p>
+      <p class="label text-on-dark-muted">&copy; {year} {lang === 'en' ? SITE.name : lang === 'fa' ? 'میلاد ابراهیمی' : 'ميلاد إبراهيمي'} · {f.place}</p>
+      <p class="label text-on-dark-muted">{f.tagline}</p>
     </div>
   </div>
 </footer>

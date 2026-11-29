@@ -1,5 +1,6 @@
 ---
 import { SITE } from '@lib/site';
+import type { Lang } from '../i18n/locales';
 
 interface Props {
   title: string;
@@ -10,6 +11,7 @@ interface Props {
   canonicalURL?: string | URL;
   type?: 'website' | 'article';
   noindex?: boolean;
+  lang?: Lang;
 }
 
 const {
@@ -19,13 +21,17 @@ const {
   canonicalURL = Astro.url,
   type = 'website',
   noindex = false,
+  lang = 'en',
 } = Astro.props;
+
+const NAME: Record<Lang, string> = { en: SITE.name, fa: 'میلاد ابراهیمی', ar: 'ميلاد إبراهيمي' };
+const OG_LOCALE: Record<Lang, string> = { en: 'en_US', fa: 'fa_IR', ar: 'ar_OM' };
 
 // The homepage passes its full "Milad Ebrahimi · ..." title as-is; every
 // other page passes just its own name and gets " · Milad Ebrahimi"
 // appended. Checking for the name already being present (rather than
 // exact equality) keeps this working for both without a special case.
-const pageTitle = title.includes(SITE.name) ? title : `${title} · ${SITE.name}`;
+const pageTitle = title.includes(SITE.name) || title.includes(NAME[lang]) ? title : `${title} · ${NAME[lang]}`;
 const resolvedImage = image ? new URL(image, Astro.site) : undefined;
 ---
 
@@ -39,7 +45,8 @@ const resolvedImage = image ? new URL(image, Astro.site) : undefined;
 <meta property="og:title" content={pageTitle} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonicalURL.toString()} />
-<meta property="og:site_name" content={SITE.name} />
+<meta property="og:site_name" content={NAME[lang]} />
+{lang !== 'en' && <meta property="og:locale" content={OG_LOCALE[lang]} />}
 {resolvedImage && <meta property="og:image" content={resolvedImage.toString()} />}
 
 <!-- Twitter -->

@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* Vazirmatn (OFL) for the Persian and Arabic pages. Its Arabic-script file
+   is only downloaded when a page actually contains Persian/Arabic text. */
+@import "@fontsource-variable/vazirmatn";
 
 /*
  * Milad Style — the same brand system as the YouTube channel, the /start
@@ -114,6 +117,52 @@
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
   --duration-fast: 160ms;
   --duration-base: 320ms;
+}
+
+/*
+ * Persian and Arabic pages (/fa/, /ar/): right to left, Vazirmatn first,
+ * no letter-spacing anywhere (tracking breaks the joins of Arabic script),
+ * roomier line height for headings, and arrows mirrored.
+ */
+:root[dir="rtl"] {
+  --font-display: "Vazirmatn Variable", "Manrope", "Segoe UI", Tahoma, sans-serif;
+  --font-body: "Vazirmatn Variable", "Inter", "Segoe UI", Tahoma, sans-serif;
+  --font-mono: "Vazirmatn Variable", "Inter", "Segoe UI", Tahoma, sans-serif;
+}
+
+:root[dir="rtl"] body {
+  line-height: 1.85;
+}
+
+:root[dir="rtl"] *,
+:root[dir="rtl"] *::before,
+:root[dir="rtl"] *::after {
+  letter-spacing: 0 !important;
+}
+
+:root[dir="rtl"] :is(h1, h2, h3, h4, .font-display) {
+  line-height: 1.4 !important;
+}
+
+:root[dir="rtl"] .label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+:root[dir="rtl"] .accent-u {
+  text-underline-offset: 0.32em;
+}
+
+/* Arrows and other direction-bearing glyphs. */
+:root[dir="rtl"] .flip-rtl {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+/* Latin-only fragments inside an RTL page (brand name, book titles, numbers in code). */
+.ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 @layer base {

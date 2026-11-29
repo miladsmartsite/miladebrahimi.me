@@ -5,6 +5,8 @@ import Analytics from '@components/Analytics.astro';
 import Header from '@components/Header.astro';
 import Footer from '@components/Footer.astro';
 import { SITE, SOCIAL_LINKS, PERSON_ID } from '@lib/site';
+import { LANGS, LANG_ORDER, englishPath, isTranslated, localize, type Lang } from '../i18n/locales';
+import { UI } from '../i18n/ui';
 
 interface Props {
   title: string;
@@ -12,13 +14,21 @@ interface Props {
   image?: string;
   type?: 'website' | 'article';
   noindex?: boolean;
-  /** Focused landing page: header without navigation (used by /start). */
+  /** Focused landing page: header without navigation. */
   minimal?: boolean;
+  /** Page language; Persian and Arabic pages are right to left. */
+  lang?: Lang;
   /** Extra JSON-LD (Article/Book/BreadcrumbList/etc.), one object or several. */
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const { title, description, image, type, noindex, minimal = false, structuredData } = Astro.props;
+const { title, description, image, type, noindex, minimal = false, lang = 'en', structuredData } = Astro.props;
+
+// A translated page lists every language version (hreflang), English as x-default.
+const enPath = englishPath(Astro.url.pathname);
+const alternates = isTranslated(enPath)
+  ? LANG_ORDER.map((l) => ({ hreflang: LANGS[l].hreflang, href: new URL(localize(enPath, l), SITE.url).toString() }))
+  : [];
 
 // Person schema: every field is structural or confirmed (bio-facts ✅).
 const personSchema = {
@@ -51,7 +61,7 @@ const jsonLd = {
 ---
 
 <!doctype html>
-<html lang={SITE.locale}>
+<html lang={lang} dir={LANGS[lang].dir}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -62,7 +72,9 @@ const jsonLd = {
     <meta name="theme-color" content="#141414" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name} · Ideas`} href="/rss.xml" />
     <meta name="generator" content={Astro.generator} />
-    <SEO title={title} description={description} image={image} type={type} noindex={noindex} />
+    <SEO title={title} description={description} image={image} type={type} noindex={noindex} lang={lang} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+    {alternates.length > 0 && <link rel="alternate" hreflang="x-default" href={alternates[0].href} />}
     <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
     <Analytics />
 
@@ -72,15 +84,15 @@ const jsonLd = {
   <body class="flex min-h-screen flex-col">
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-accent focus:px-4 focus:py-3 focus:font-semibold focus:text-ink"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-50 focus:bg-accent focus:px-4 focus:py-3 focus:font-semibold focus:text-ink"
     >
-      Skip to content
+      {UI[lang].skip}
     </a>
-    <Header minimal={minimal} />
+    <Header minimal={minimal} lang={lang} />
     <main id="main-content" class="flex-1">
       <slot />
     </main>
-    <Footer />
+    <Footer lang={lang} />
 
     <script>
       // Scroll-reveal. Content is visible by default; this only adds a small

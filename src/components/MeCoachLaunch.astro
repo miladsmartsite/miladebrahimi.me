@@ -3,36 +3,61 @@
  * The ME.Coach launch section. Renders nothing before ME_COACH_LAUNCH.date
  * (evaluated at build time; the hourly scheduled build switches it on), then
  * shows on the homepage and /coaching. With a gift link it speaks to the
- * YouTube audience; without one it offers the normal 7-day trial.
+ * YouTube audience; without one it offers the normal 7-day trial. Persian
+ * and Arabic pages link to ME.Coach's own Persian/Arabic sales pages.
  */
 import Button from '@components/Button.astro';
 import { ME_COACH, ME_COACH_LAUNCH, isMeCoachLaunched } from '@lib/site';
+import type { Lang } from '../i18n/locales';
 
 interface Props {
   source: string;
+  lang?: Lang;
 }
 
-const { source } = Astro.props;
+const { source, lang = 'en' } = Astro.props;
 const launched = isMeCoachLaunched();
 const gift = ME_COACH_LAUNCH.giftUrl.length > 0;
-const href = gift ? ME_COACH_LAUNCH.giftUrl : ME_COACH.url;
+
+const COPY = {
+  en: {
+    kicker: gift ? 'New · A gift for my YouTube viewers' : 'New · Now open',
+    head: ['ME.Coach is ', 'live.'],
+    text: `${ME_COACH.line} The Balance Wheel test, 40-day goals and the morning and night questions from the book, in one app.${gift ? ' Open it through this link to get your gift.' : ' Start with a 7-day free trial.'}`,
+    cta: gift ? 'Claim your gift' : 'Start free for 7 days',
+    page: ME_COACH.url,
+  },
+  fa: {
+    kicker: gift ? 'تازه · هدیه‌ای برای بینندگان یوتیوب' : 'تازه · حالا در دسترس',
+    head: ['ME.Coach ', 'راه افتاد.'],
+    text: `اپ خودکوچینگ تو، روزی یک دقیقه. تست چرخ تعادل، هدف‌های ۴۰ روزه و پرسش‌های صبح و شب کتاب، در یک اپ.${gift ? ' از همین لینک واردش شو تا هدیه‌ات فعال شود.' : ' با ۷ روز آزمایش رایگان شروع کن.'}`,
+    cta: gift ? 'دریافت هدیه' : '۷ روز رایگان شروع کن',
+    page: '/coach/fa.html',
+  },
+  ar: {
+    kicker: gift ? 'جديد · هدية لمشاهدي يوتيوب' : 'جديد · متاح الآن',
+    head: ['ME.Coach ', 'انطلق.'],
+    text: `تطبيق الكوتشينغ الذاتي، دقيقة واحدة يوميًا. اختبار عجلة التوازن وأهداف الأربعين يومًا وأسئلة الصباح والمساء من الكتاب، في تطبيق واحد.${gift ? ' افتحه من هذا الرابط لتحصل على هديتك.' : ' ابدأ بتجربة مجانية لمدة ٧ أيام.'}`,
+    cta: gift ? 'احصل على هديتك' : 'ابدأ مجانًا لمدة ٧ أيام',
+    page: '/coach/ar.html',
+  },
+}[lang];
+
+const href = gift ? ME_COACH_LAUNCH.giftUrl : COPY.page;
 ---
 
 {launched && (
   <section class="border-y border-accent bg-ink text-paper" aria-labelledby={`mecoach-launch-${source}`}>
     <div class="mx-auto grid max-w-(--container-wide) items-center gap-8 px-5 py-12 sm:px-8 md:grid-cols-12 lg:py-16">
       <div class="md:col-span-8">
-        <p class="label text-accent">{gift ? 'New · A gift for my YouTube viewers' : 'New · Now open'}</p>
+        <p class="label text-accent">{COPY.kicker}</p>
         <h2 id={`mecoach-launch-${source}`} class="mt-4 font-display text-[2.1rem] leading-[1.04] font-extrabold tracking-[-0.04em] sm:text-5xl">
-          ME.Coach is <span class="accent-u">live.</span>
+          {COPY.head[0]}<span class="accent-u">{COPY.head[1]}</span>
         </h2>
-        <p class="mt-4 max-w-2xl text-lg text-on-dark-muted">
-          {ME_COACH.line} The Balance Wheel test, 40-day goals and the morning and night questions from the book, in one app.
-          {gift ? ' Open it through this link to get your gift.' : ' Start with a 7-day free trial.'}
-        </p>
+        <p class="mt-4 max-w-2xl text-lg text-on-dark-muted">{COPY.text}</p>
       </div>
       <div class="md:col-span-4 md:justify-self-end">
-        <Button href={href} arrow data-cta={`mecoach-launch-${source}`}>{gift ? 'Claim your gift' : 'Start free for 7 days'}</Button>
+        <Button href={href} arrow data-cta={`mecoach-launch-${source}`}>{COPY.cta}</Button>
       </div>
     </div>
   </section>

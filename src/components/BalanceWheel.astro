@@ -11,10 +11,13 @@ interface Props {
   scores?: number[];
   tone?: 'dark' | 'paper';
   labels?: boolean;
+  /** Area names to print (same order as WORKSHEET.areas); for translated pages. */
+  areas?: readonly string[];
   class?: string;
 }
 
-const { scores, tone = 'dark', labels = true, class: className = '' } = Astro.props;
+const { scores, tone = 'dark', labels = true, areas = WORKSHEET.areas, class: className = '' } = Astro.props;
+const latin = areas === WORKSHEET.areas;
 const R = 45;
 const dark = tone === 'dark';
 const ring = dark ? 'rgba(244,239,230,.12)' : 'rgba(20,20,20,.12)';
@@ -27,7 +30,7 @@ const pt = (i: number, r: number) => [r * Math.cos(angle(i)), r * Math.sin(angle
 const shape = scores ? scores.map((s, i) => pt(i, (R * s) / 10).join(',')).join(' ') : '';
 ---
 
-<svg viewBox="-84 -60 168 120" class={className} role="img" aria-label={labels ? `Balance Wheel: ${WORKSHEET.areas.join(', ')}` : 'Balance Wheel'}>
+<svg viewBox="-84 -60 168 120" class={className} role="img" aria-label={labels ? `Balance Wheel: ${areas.join(', ')}` : 'Balance Wheel'} style="direction:ltr">
   <g fill="none" stroke={ring} stroke-width="0.4">
     {[2, 4, 6, 8, 10].map((k) => <circle r={(R * k) / 10} />)}
   </g>
@@ -44,15 +47,15 @@ const shape = scores ? scores.map((s, i) => pt(i, (R * s) / 10).join(',')).join(
   })}
   <circle r="1.2" fill={accent} />
   {labels && (
-    <g font-family="Inter, sans-serif" font-weight="600" font-size="4.3" letter-spacing="0.5" fill={text}>
-      {WORKSHEET.areas.map((area, i) => {
+    <g font-family={latin ? 'Inter, sans-serif' : 'Vazirmatn Variable, Tahoma, sans-serif'} font-weight="600" font-size={latin ? '4.3' : '4.8'} letter-spacing={latin ? '0.5' : '0'} fill={text}>
+      {areas.map((area, i) => {
         const c = Math.cos(angle(i));
         const s = Math.sin(angle(i));
         const r = R + 5;
         const anchor = c > 0.3 ? 'start' : c < -0.3 ? 'end' : 'middle';
         return (
           <text x={(r * c).toFixed(2)} y={(r * s + (s > 0.5 ? 3.5 : s < -0.5 ? -0.5 : 1.5)).toFixed(2)} text-anchor={anchor}>
-            {area.toUpperCase()}
+            {latin ? area.toUpperCase() : area}
           </text>
         );
       })}

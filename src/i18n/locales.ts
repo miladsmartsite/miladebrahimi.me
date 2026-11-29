@@ -1,0 +1,46 @@
+/**
+ * The site's languages. English lives at the root (/), Persian at /fa/ and
+ * Arabic at /ar/. Translation is page by page: TRANSLATED lists the English
+ * paths that already have a Persian and Arabic version. Everything else
+ * stays English, and links to it from a translated page are marked "EN".
+ */
+export type Lang = 'en' | 'fa' | 'ar';
+
+export const LANGS: Record<Lang, { dir: 'ltr' | 'rtl'; label: string; short: string; prefix: string; hreflang: string }> = {
+  en: { dir: 'ltr', label: 'English', short: 'EN', prefix: '', hreflang: 'en' },
+  fa: { dir: 'rtl', label: 'فارسی', short: 'فا', prefix: '/fa', hreflang: 'fa' },
+  ar: { dir: 'rtl', label: 'العربية', short: 'ع', prefix: '/ar', hreflang: 'ar' },
+};
+
+export const LANG_ORDER: Lang[] = ['en', 'fa', 'ar'];
+
+/** English paths that have fa and ar versions. Add a path here when its pages ship. */
+export const TRANSLATED = ['/', '/about/resume/'] as const;
+
+export function isTranslated(path: string): boolean {
+  return (TRANSLATED as readonly string[]).includes(normalize(path));
+}
+
+function normalize(path: string): string {
+  const p = path.split(/[?#]/)[0];
+  return p.endsWith('/') ? p : `${p}/`;
+}
+
+/** The URL of `path` (an English path) in `lang`, or the English URL if that page isn't translated. */
+export function localize(path: string, lang: Lang): string {
+  if (lang === 'en' || !isTranslated(path)) return path;
+  return `${LANGS[lang].prefix}${normalize(path)}`;
+}
+
+/** The English path behind a URL in any language. */
+export function englishPath(pathname: string): string {
+  const m = pathname.match(/^\/(fa|ar)(\/.*)?$/);
+  return m ? normalize(m[2] ?? '/') : normalize(pathname);
+}
+
+/** Persian or Arabic-Indic digits for a string of Latin digits. */
+export function digits(text: string, lang: Lang): string {
+  if (lang === 'en') return text;
+  const set = lang === 'fa' ? '۰۱۲۳۴۵۶۷۸۹' : '٠١٢٣٤٥٦٧٨٩';
+  return text.replace(/[0-9]/g, (d) => set[Number(d)]);
+}

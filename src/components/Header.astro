@@ -1,45 +1,67 @@
 ---
 /**
  * Site header: wordmark, six sections, one call to action (the free
- * worksheet, the same first link as the YouTube profile). On small screens
- * the links fold into a full-width panel behind a Menu button.
- * `minimal` hides the links, for a focused landing page.
+ * worksheet, the same first link as the YouTube profile) and the language
+ * switcher. On small screens the links fold into a full-screen panel.
+ * In Persian/Arabic, a section that is not translated yet links to its
+ * English page and is marked "EN". `minimal` hides the links.
  */
 import Wordmark from '@components/Wordmark.astro';
 import Monogram from '@components/Monogram.astro';
 import Button from '@components/Button.astro';
 import { NAV_ITEMS, SOCIAL_LINKS } from '@lib/site';
+import { LANGS, LANG_ORDER, englishPath, isTranslated, localize, type Lang } from '../i18n/locales';
+import { UI } from '../i18n/ui';
 
 interface Props {
   minimal?: boolean;
+  lang?: Lang;
 }
 
-const { minimal = false } = Astro.props;
-const path = Astro.url.pathname;
-const isActive = (href: string) => path === href || (href !== '/' && path.startsWith(href));
+const { minimal = false, lang = 'en' } = Astro.props;
+const t = UI[lang];
+const NAV_KEYS = ['start', 'videos', 'ideas', 'books', 'coaching', 'about'] as const;
+const items = NAV_ITEMS.map((item, i) => ({
+  label: t.nav[NAV_KEYS[i]],
+  href: localize(item.href, lang),
+  english: lang !== 'en' && !isTranslated(item.href),
+  base: item.href,
+}));
+const enPath = englishPath(Astro.url.pathname);
+const isActive = (base: string) => enPath === base || (base !== '/' && enPath.startsWith(base));
+const switcher = LANG_ORDER.map((l) => ({
+  lang: l,
+  label: LANGS[l].short,
+  name: LANGS[l].label,
+  href: isTranslated(enPath) ? localize(enPath, l) : localize('/', l),
+  current: l === lang,
+}));
+const home = localize('/', lang);
 ---
 
 <header class="sticky top-0 z-40 border-b border-on-dark-line bg-ink/95 text-paper backdrop-blur-sm">
-  <div class="mx-auto flex h-16 max-w-(--container-wide) items-center justify-between gap-6 px-5 sm:px-8">
-    <a href="/" aria-label="Milad Ebrahimi, home" class="flex min-h-11 items-center">
+  <div class="mx-auto flex h-16 max-w-(--container-wide) items-center justify-between gap-4 px-5 sm:px-8">
+    <a href={home} aria-label={t.homeLabel} class="ltr flex min-h-11 items-center">
       <span class="hidden sm:inline-flex"><Wordmark /></span>
       <span class="inline-flex sm:hidden"><Monogram size={20} /></span>
     </a>
 
     {!minimal && (
-      <nav aria-label="Main" class="hidden lg:block">
+      <nav aria-label="Main" class="hidden xl:block">
         <ul class="flex items-center gap-1">
-          {NAV_ITEMS.map((item) => (
+          {items.map((item) => (
             <li>
               <a
                 href={item.href}
-                aria-current={isActive(item.href) ? 'page' : undefined}
+                aria-current={isActive(item.base) ? 'page' : undefined}
+                hreflang={item.english ? 'en' : undefined}
                 class:list={[
-                  'label relative flex min-h-11 items-center px-3 transition-colors hover:text-paper',
-                  isActive(item.href) ? 'text-paper after:absolute after:inset-x-3 after:bottom-2 after:h-0.5 after:bg-accent' : 'text-on-dark-muted',
+                  'label relative flex min-h-11 items-center gap-1.5 px-3 transition-colors hover:text-paper',
+                  isActive(item.base) ? 'text-paper after:absolute after:inset-x-3 after:bottom-2 after:h-0.5 after:bg-accent' : 'text-on-dark-muted',
                 ]}
               >
                 {item.label}
+                {item.english && <span class="ltr text-[9px] text-on-dark-muted opacity-70">EN</span>}
               </a>
             </li>
           ))}
@@ -47,9 +69,23 @@ const isActive = (href: string) => path === href || (href !== '/' && path.starts
       </nav>
     )}
 
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2 sm:gap-3">
+      <nav aria-label={t.langSwitch} class="flex items-center">
+        {switcher.map((s) => (
+          <a
+            href={s.href}
+            hreflang={LANGS[s.lang].hreflang}
+            lang={s.lang}
+            title={s.name}
+            aria-current={s.current ? 'true' : undefined}
+            class:list={['flex min-h-11 min-w-9 items-center justify-center px-1.5 text-[13px] font-semibold transition-colors', s.current ? 'text-accent' : 'text-on-dark-muted hover:text-paper']}
+          >
+            {s.label}
+          </a>
+        ))}
+      </nav>
       {!minimal && (
-        <Button href="/start/" size="small" class="hidden sm:inline-flex" data-cta="header-worksheet">Free worksheet</Button>
+        <Button href="/start/" size="small" class="max-sm:hidden" data-cta="header-worksheet">{t.freeWorksheet}</Button>
       )}
       {!minimal && (
         <button
@@ -57,38 +93,39 @@ const isActive = (href: string) => path === href || (href !== '/' && path.starts
           id="menu-toggle"
           aria-expanded="false"
           aria-controls="menu-panel"
-          class="label flex min-h-11 items-center gap-2 border-2 border-on-dark-line px-3 text-paper lg:hidden"
+          data-open-label={t.close}
+          data-closed-label={t.menu}
+          class="label flex min-h-11 items-center gap-2 border-2 border-on-dark-line px-3 text-paper xl:hidden"
         >
-          <span id="menu-label">Menu</span>
+          <span id="menu-label">{t.menu}</span>
           <span aria-hidden="true" class="flex w-4 flex-col gap-1"><span class="h-0.5 bg-current"></span><span class="h-0.5 bg-current"></span></span>
         </button>
-      )}
-      {minimal && (
-        <a href="/" class="label flex min-h-11 items-center text-on-dark-muted hover:text-paper">Visit the site →</a>
       )}
     </div>
   </div>
 
   {!minimal && (
-    <div id="menu-panel" hidden class="fixed inset-x-0 top-16 bottom-0 overflow-y-auto border-t border-on-dark-line bg-ink lg:hidden">
+    <div id="menu-panel" hidden class="fixed inset-x-0 top-16 bottom-0 overflow-y-auto border-t border-on-dark-line bg-ink xl:hidden">
       <nav aria-label="Main" class="mx-auto max-w-(--container-wide) px-5 pt-4 pb-8 sm:px-8">
         <ul class="flex flex-col">
-          {NAV_ITEMS.map((item) => (
+          {items.map((item) => (
             <li class="border-b border-on-dark-line">
               <a
                 href={item.href}
-                aria-current={isActive(item.href) ? 'page' : undefined}
-                class:list={['flex min-h-14 items-center justify-between font-display text-2xl font-extrabold tracking-[-0.03em]', isActive(item.href) ? 'text-accent' : 'text-paper']}
+                aria-current={isActive(item.base) ? 'page' : undefined}
+                hreflang={item.english ? 'en' : undefined}
+                class:list={['flex min-h-14 items-center justify-between font-display text-2xl font-extrabold tracking-[-0.03em]', isActive(item.base) ? 'text-accent' : 'text-paper']}
               >
-                {item.label}<span aria-hidden="true" class="text-accent">→</span>
+                <span>{item.label}{item.english && <span class="ltr ms-2 align-middle text-xs font-semibold text-on-dark-muted">EN</span>}</span>
+                <span aria-hidden="true" class="flip-rtl text-accent">→</span>
               </a>
             </li>
           ))}
         </ul>
         <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Button href="/start/" data-cta="menu-worksheet">Get the free worksheet</Button>
+          <Button href="/start/" data-cta="menu-worksheet">{t.getWorksheet}</Button>
           {SOCIAL_LINKS.map((s) => (
-            <a href={s.href} target="_blank" rel="noopener noreferrer" class="label flex min-h-11 items-center text-on-dark-muted hover:text-paper">{s.label}</a>
+            <a href={s.href} target="_blank" rel="noopener noreferrer" class="label ltr flex min-h-11 items-center text-on-dark-muted hover:text-paper">{s.label}</a>
           ))}
         </div>
       </nav>
@@ -104,7 +141,7 @@ const isActive = (href: string) => path === href || (href !== '/' && path.starts
     const set = (open: boolean) => {
       panel.hidden = !open;
       toggle.setAttribute('aria-expanded', String(open));
-      if (label) label.textContent = open ? 'Close' : 'Menu';
+      if (label) label.textContent = (open ? toggle.dataset.openLabel : toggle.dataset.closedLabel) ?? '';
       document.documentElement.style.overflow = open ? 'hidden' : '';
     };
     toggle.addEventListener('click', () => set(Boolean(panel.hidden)));
@@ -114,6 +151,6 @@ const isActive = (href: string) => path === href || (href !== '/' && path.starts
         toggle.focus();
       }
     });
-    window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => e.matches && set(false));
+    window.matchMedia('(min-width: 1280px)').addEventListener('change', (e) => e.matches && set(false));
   }
 </script>

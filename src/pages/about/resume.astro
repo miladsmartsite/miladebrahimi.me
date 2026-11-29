@@ -120,7 +120,7 @@ const tools = [...new Set(systems.flatMap((s) => s.data.tools))];
         {systems.map((project, i) => (
           <div class="grid grid-cols-12 items-start gap-4 border-b border-line py-5">
             <a href={`/about/work/${project.id}`} class="col-span-4 font-body text-lg text-ink hover:text-accent-ink">
-              <span class="mr-2 font-mono text-xs text-meta">{String(i + 1).padStart(2, '0')}</span>
+              <span class="me-2 font-mono text-xs text-meta">{String(i + 1).padStart(2, '0')}</span>
               {project.data.title}
             </a>
             <span class="col-span-3 font-body text-sm text-body">{SYSTEM_TYPE_LABELS[project.data.previewType ?? 'dashboard']}</span>

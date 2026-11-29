@@ -31,7 +31,7 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
       <nav aria-label="Table of contents" class="border-t border-line px-5 py-4">
         <ol id="toc-list" class="space-y-2">
           {items.map((h) => (
-            <li class:list={[h.depth === 3 && 'pl-4']}>
+            <li class:list={[h.depth === 3 && 'ps-4']}>
               <a
                 href={`#${h.slug}`}
                 data-toc-link={h.slug}
