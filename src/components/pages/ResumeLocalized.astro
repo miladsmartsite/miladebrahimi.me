@@ -103,12 +103,12 @@ const range = (start: Date, end?: Date) => `${month(start)}${lang === 'fa' ? ' Ø
 
   {systems.length > 0 && (
     <Section id="systems-projects" number={n('05')} kicker={t.sections.systems} heading={t.headings.systems} reveal>
-      <p class="-mt-6 mb-6 text-sm text-meta lg:-mt-10">{t.englishNote}</p>
+      {t.englishNote && <p class="-mt-6 mb-6 text-sm text-meta lg:-mt-10">{t.englishNote}</p>}
       <ol class="divide-y divide-line border-t-2 border-ink">
         {systems.map((project, i) => (
           <li class="grid items-baseline gap-2 py-5 sm:grid-cols-[3rem_1fr_14rem_8rem] sm:gap-4">
             <span class="text-[13px] text-meta">{n(String(i + 1).padStart(2, '0'))}</span>
-            <a href={`/about/work/${project.id}/`} hreflang="en" class="ltr text-start font-display text-lg font-extrabold text-ink hover:text-accent-ink">{project.data.title}</a>
+            <a href={localize(`/about/work/${project.id}/`, lang)} class="ltr text-start font-display text-lg font-extrabold text-ink hover:text-accent-ink">{project.data.title}</a>
             <span class="text-sm text-body">{t.systemTypes[project.data.previewType ?? 'dashboard']}</span>
             <span class="label text-[11px] text-accent-ink">{t.systemCols.built}</span>
           </li>

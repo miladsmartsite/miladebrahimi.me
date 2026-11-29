@@ -24,7 +24,8 @@ type Resume = {
   resultsNote: string;
   systemCols: { type: string; status: string; built: string };
   systemTypes: Record<string, string>;
-  englishNote: string;
+  /** Optional note above the systems table (empty now that the system pages are translated). */
+  englishNote?: string;
   certifications: string[];
   languagesOfBooks: Record<string, string>;
   education: { institution: string; program: string; location: string; period: string }[];
@@ -106,7 +107,6 @@ export const RESUME_COPY: Record<'fa' | 'ar', Resume> = {
       operations: 'سیستم عملیاتی',
       marketing: 'سیستم بازاریابی',
     },
-    englishNote: 'جزئیات هر سیستم به زبان انگلیسی است.',
     certifications: [
       'گواهی‌های بین‌المللی در بازاریابی، فروش و استراتژی',
       'مبانی کوچینگ، هم‌سو با شایستگی‌های سطح ACC فدراسیون بین‌المللی کوچینگ (ICF)',
@@ -195,7 +195,6 @@ export const RESUME_COPY: Record<'fa' | 'ar', Resume> = {
       operations: 'نظام تشغيلي',
       marketing: 'نظام تسويقي',
     },
-    englishNote: 'تفاصيل كل نظام باللغة الإنجليزية.',
     certifications: [
       'شهادات دولية في التسويق والمبيعات والاستراتيجية',
       'أساسيات الكوتشينغ، بما يتوافق مع كفاءات مستوى ACC في الاتحاد الدولي للكوتشينغ (ICF)',

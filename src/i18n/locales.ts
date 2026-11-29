@@ -17,8 +17,12 @@ export const LANG_ORDER: Lang[] = ['en', 'fa', 'ar'];
 /** English paths that have fa and ar versions. Add a path here when its pages ship. */
 export const TRANSLATED = ['/', '/about/', '/about/resume/', '/balance-wheel/', '/books/', '/coaching/', '/contact/', '/ideas/', '/newsletter/', '/privacy/', '/videos/'] as const;
 
+/** Sections where every page under the path has fa and ar versions. */
+export const TRANSLATED_SECTIONS = ['/about/work/'] as const;
+
 export function isTranslated(path: string): boolean {
-  return (TRANSLATED as readonly string[]).includes(normalize(path));
+  const p = normalize(path);
+  return (TRANSLATED as readonly string[]).includes(p) || TRANSLATED_SECTIONS.some((s) => p.startsWith(s));
 }
 
 function normalize(path: string): string {

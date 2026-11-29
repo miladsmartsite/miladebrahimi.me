@@ -1,0 +1,8 @@
+---
+import ProjectPage from '@components/pages/ProjectPage.astro';
+import { workPaths } from '@lib/work-paths';
+
+export const getStaticPaths = workPaths;
+---
+
+<ProjectPage {...Astro.props} lang="fa" />

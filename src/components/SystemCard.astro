@@ -13,13 +13,19 @@ import type { CollectionEntry } from 'astro:content';
 import PlaceholderTag from '@components/PlaceholderTag.astro';
 import SystemPreview from '@components/SystemPreview.astro';
 import { DOMAIN_CODES } from '@lib/site';
+import { WORK_COPY, PROJECTS_I18N } from '../i18n/work';
+import { digits, localize, type Lang } from '../i18n/locales';
 
 interface Props {
   project: CollectionEntry<'projects'>;
   index?: number;
+  lang?: Lang;
 }
 
-const { project, index } = Astro.props;
+const { project, index, lang = 'en' } = Astro.props;
+const en = lang === 'en';
+const c = WORK_COPY[lang].card;
+const tr = en ? undefined : PROJECTS_I18N[lang][project.id];
 const {
   title,
   summary,
@@ -35,8 +41,10 @@ const {
   redacted,
   previewType,
 } = project.data;
-const href = project.data.externalUrl ?? `/about/work/${project.id}`;
-const result = outcome ?? evidenceNote;
+const href = project.data.externalUrl ?? localize(`/about/work/${project.id}`, lang);
+const result = tr ? tr.outcome ?? tr.evidenceNote : outcome ?? evidenceNote;
+const roleLabel = role && (WORK_COPY[lang].roles[role] ?? role);
+const n = (s: string) => digits(s, lang);
 ---
 
 <a
@@ -47,23 +55,23 @@ const result = outcome ?? evidenceNote;
   <div class="grid gap-6 lg:grid-cols-12 lg:gap-10">
     <div class="lg:col-span-1">
       <span class="font-display text-4xl leading-none font-bold text-line transition-colors sm:text-5xl lg:text-6xl group-hover/card:text-accent-tint">
-        {typeof index === 'number' ? String(index + 1).padStart(2, '0') : '—'}
+        {typeof index === 'number' ? n(String(index + 1).padStart(2, '0')) : '—'}
       </span>
     </div>
 
     <div class="lg:col-span-7">
       <div class="flex flex-wrap items-center gap-3">
-        <h3 class="font-display text-2xl leading-tight font-bold tracking-[-0.02em] text-ink transition-colors group-hover/card:text-accent-ink sm:text-[1.75rem]">
+        <h3 class:list={['font-display text-2xl leading-tight font-bold tracking-[-0.02em] text-ink transition-colors group-hover/card:text-accent-ink sm:text-[1.75rem]', !en && 'ltr']}>
           {title}
         </h3>
         {placeholder && <PlaceholderTag />}
       </div>
-      <p class="mt-2 max-w-2xl font-body text-lg text-body">{summary}</p>
+      <p class="mt-2 max-w-2xl font-body text-lg text-body">{tr?.summary ?? summary}</p>
 
       <ul class="mt-4 flex flex-wrap gap-x-6 gap-y-1 font-mono text-[11px] tracking-wide text-meta uppercase">
-        {role && <li>{role}</li>}
+        {roleLabel && <li>{roleLabel}</li>}
         {client && <li>{client}</li>}
-        {year && <li>{year}{redacted && ' · Redacted'}</li>}
+        {year && <li>{n(year)}{redacted && ` · ${c.redacted}`}</li>}
       </ul>
 
       <div class="mt-5 flex items-center gap-1.5" aria-hidden="true">
@@ -90,13 +98,13 @@ const result = outcome ?? evidenceNote;
           <div class="grid gap-6 border-t border-line pt-6 sm:grid-cols-2">
             {problem && (
               <div>
-                <p class="font-mono text-[11px] font-bold tracking-wide text-accent-ink uppercase">Problem</p>
-                <p class="mt-1.5 font-body text-base text-body">{problem}</p>
+                <p class="font-mono text-[11px] font-bold tracking-wide text-accent-ink uppercase">{c.problem}</p>
+                <p class="mt-1.5 font-body text-base text-body">{tr?.problem ?? problem}</p>
               </div>
             )}
             <div>
               <p class="font-mono text-[11px] font-bold tracking-wide text-accent-ink uppercase">
-                {outcome ? 'Result' : 'Evidence'}
+                {outcome ? c.result : c.evidence}
               </p>
               <p class="mt-1.5 font-body text-base text-body">{result}</p>
             </div>
@@ -117,8 +125,8 @@ const result = outcome ?? evidenceNote;
         aria-hidden="true"
         class="mt-5 inline-flex items-center gap-1 font-mono text-[11px] font-medium tracking-wide text-meta uppercase transition-colors group-hover/card:text-accent-ink"
       >
-        Explore system
-        <span class="transition-transform duration-(--duration-fast) group-hover/card:translate-x-1">→</span>
+        {c.explore}
+        <span class="flip-rtl transition-transform duration-(--duration-fast) group-hover/card:translate-x-1 rtl:group-hover/card:-translate-x-1">→</span>
       </span>
     </div>
 
