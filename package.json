@@ -19,7 +19,8 @@
     "translations:status": "node scripts/translation-status.mjs",
     "translations:mark": "node scripts/translation-status.mjs --mark",
     "search": "pagefind --site dist",
-    "images": "node scripts/image-variants.mjs"
+    "images": "node scripts/image-variants.mjs",
+    "check:a11y": "node scripts/check-a11y.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",

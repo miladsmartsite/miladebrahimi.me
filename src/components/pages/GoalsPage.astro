@@ -10,7 +10,7 @@
 import BaseLayout from '@layouts/BaseLayout.astro';
 import PageHero from '@components/PageHero.astro';
 import { GOALS_COPY } from '../../i18n/tools';
-import { localize, type Lang } from '../../i18n/locales';
+import { digits, localize, type Lang } from '../../i18n/locales';
 
 interface Props {
   lang?: Lang;
@@ -19,6 +19,7 @@ interface Props {
 const { lang = 'en' } = Astro.props;
 const t = GOALS_COPY[lang];
 const ROWS = 6;
+const n = (v: number) => digits(String(v), lang);
 const input = 'min-h-12 w-full border-0 border-b-2 border-line bg-transparent px-1 text-lg text-ink focus:border-ink';
 ---
 
@@ -36,9 +37,9 @@ const input = 'min-h-12 w-full border-0 border-b-2 border-line bg-transparent px
           <p class="label border-b-4 border-accent-ink pb-3 text-accent-ink">{t.pleasure}</p>
           {Array.from({ length: ROWS }, (_, i) => (
             <>
-              <input name={`pain${i}`} maxlength="80" placeholder={i === 0 ? t.painHint : ''} class:list={[input, 'pain']} data-row={i} hidden={i > 2} />
+              <input name={`pain${i}`} aria-label={`${t.pain} ${n(i + 1)}`} maxlength="80" placeholder={i === 0 ? t.painHint : ''} class:list={[input, 'pain']} data-row={i} hidden={i > 2} />
               <span class="flip-rtl self-center text-center text-xl text-accent-ink" data-row={i} hidden={i > 2} aria-hidden="true">→</span>
-              <input name={`pleasure${i}`} maxlength="80" placeholder={i === 0 ? t.pleasureHint : ''} class:list={[input, 'font-display font-bold']} data-row={i} hidden={i > 2} />
+              <input name={`pleasure${i}`} aria-label={`${t.pleasure} ${n(i + 1)}`} maxlength="80" placeholder={i === 0 ? t.pleasureHint : ''} class:list={[input, 'font-display font-bold']} data-row={i} hidden={i > 2} />
             </>
           ))}
         </div>

@@ -34,7 +34,7 @@ const steps = [stepHead(1, t.people.title, t.people.hint), stepHead(2, t.choose.
         <h2 class="flex items-baseline gap-3 font-display text-2xl font-extrabold"><span class="text-accent-ink">{steps[0].k}</span>{steps[0].title}</h2>
         <p class="mt-1 text-meta">{steps[0].hint}</p>
         <div class="mt-4 grid gap-2 sm:grid-cols-2">
-          {[0, 1, 2, 3, 4].map((i) => <input name={`p${i}`} maxlength="40" placeholder={t.people.placeholder.replace('{n}', n(i + 1))} class={input} />)}
+          {[0, 1, 2, 3, 4].map((i) => <input name={`p${i}`} aria-label={t.people.placeholder.replace('{n}', n(i + 1))} maxlength="40" placeholder={t.people.placeholder.replace('{n}', n(i + 1))} class={input} />)}
         </div>
       </section>
 
@@ -59,7 +59,7 @@ const steps = [stepHead(1, t.people.title, t.people.hint), stepHead(2, t.choose.
             <div data-qualities={i} hidden>
               <p class="font-display text-lg font-extrabold" data-name></p>
               <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-5">
-                {Array.from({ length: 10 }, (_, k) => <input name={`q${i}_${k}`} maxlength="30" placeholder={t.qualities.placeholder.replace('{n}', n(k + 1))} class={input} />)}
+                {Array.from({ length: 10 }, (_, k) => <input name={`q${i}_${k}`} aria-label={`${t.people.placeholder.replace('{n}', n(i + 1))} · ${t.qualities.placeholder.replace('{n}', n(k + 1))}`} maxlength="30" placeholder={t.qualities.placeholder.replace('{n}', n(k + 1))} class={input} />)}
               </div>
             </div>
           ))}

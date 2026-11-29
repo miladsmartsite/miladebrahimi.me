@@ -103,6 +103,10 @@ jobs:
       - name: Check internal links
         run: npm run check:links
 
+      # Alt text, link/button names, form labels, unique ids, heading order.
+      - name: Check accessibility basics
+        run: npm run check:a11y
+
       # Last line of defence on the site's side: the build must never contain
       # a top-level entry with a protected platform's name, nor host config
       # files that could affect other platforms.
