@@ -18,6 +18,8 @@ interface Props {
   /** CSS object-position value, for photos that need a specific crop anchor. */
   focus?: string;
   class?: string;
+  /** How wide the portrait shows, for choosing the right file (srcset). */
+  sizes?: string;
 }
 
 const {
@@ -26,9 +28,15 @@ const {
   aspect = '4:5',
   focus = 'center 15%',
   class: className = '',
+  sizes = '(min-width: 768px) 20rem, 90vw',
 } = Astro.props;
 
 const exists = fs.existsSync(path.join(process.cwd(), 'public', src));
+// Roadmap 42: WebP versions made by `npm run images`, used when they exist.
+const variants = [160, 320, 640, 960]
+  .map((w) => ({ w, file: src.replace(/\.(jpe?g|png)$/i, `-${w}.webp`) }))
+  .filter((v) => v.file !== src && fs.existsSync(path.join(process.cwd(), 'public', v.file)));
+const srcset = variants.map((v) => `${v.file} ${v.w}w`).join(', ');
 
 const aspectClass = { '4:5': 'aspect-[4/5]', '3:4': 'aspect-[3/4]', '1:1': 'aspect-square' }[aspect];
 ---
@@ -36,7 +44,9 @@ const aspectClass = { '4:5': 'aspect-[4/5]', '3:4': 'aspect-[3/4]', '1:1': 'aspe
 <div class={`relative overflow-hidden bg-navy-950 ${aspectClass} ${className}`}>
   {exists ? (
     <img
-      src={src}
+      src={variants.length ? variants.find((v) => v.w === 640)?.file ?? src : src}
+      srcset={srcset || undefined}
+      sizes={srcset ? sizes : undefined}
       alt={alt}
       width="1200"
       height="1500"

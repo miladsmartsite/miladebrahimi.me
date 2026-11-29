@@ -18,7 +18,8 @@
     "check:links": "node scripts/check-links.mjs",
     "translations:status": "node scripts/translation-status.mjs",
     "translations:mark": "node scripts/translation-status.mjs --mark",
-    "search": "pagefind --site dist"
+    "search": "pagefind --site dist",
+    "images": "node scripts/image-variants.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
