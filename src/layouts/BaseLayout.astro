@@ -4,6 +4,7 @@ import SEO from '@components/SEO.astro';
 import Analytics from '@components/Analytics.astro';
 import Header from '@components/Header.astro';
 import Footer from '@components/Footer.astro';
+import LanguageHint from '@components/LanguageHint.astro';
 import { SITE, SOCIAL_LINKS, PERSON_ID } from '@lib/site';
 import { LANGS, LANG_ORDER, englishPath, isTranslated, localize, type Lang } from '../i18n/locales';
 import { UI } from '../i18n/ui';
@@ -93,6 +94,7 @@ const jsonLd = {
       <slot />
     </main>
     <Footer lang={lang} />
+    {lang === 'en' && isTranslated(enPath) && <LanguageHint />}
 
     <script>
       // Scroll-reveal. Content is visible by default; this only adds a small

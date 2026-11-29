@@ -1,0 +1,50 @@
+---
+/**
+ * Roadmap 45. On an English page that has Persian and Arabic versions, a
+ * visitor whose browser lists Persian or Arabic among its languages sees a
+ * small note in that language linking to the translation. Hidden for
+ * everyone else (and without JavaScript); once closed it stays closed.
+ */
+import { UI } from '../i18n/ui';
+import { englishPath, localize } from '../i18n/locales';
+
+const enPath = englishPath(Astro.url.pathname);
+const hints = (['fa', 'ar'] as const).map((l) => ({ lang: l, href: localize(enPath, l), ...UI[l].langHint }));
+---
+
+{hints.map((h) => (
+  <aside
+    data-lang-hint={h.lang}
+    lang={h.lang}
+    dir="rtl"
+    hidden
+    class="fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-md items-center gap-3 border border-accent bg-ink px-4 py-3 text-paper shadow-lg sm:inset-x-auto sm:start-1/2 sm:-translate-x-1/2 sm:rtl:translate-x-1/2"
+  >
+    <p class="flex-1 text-[15px]">{h.text}</p>
+    <a href={h.href} hreflang={h.lang} data-cta={`lang-hint-${h.lang}`} class="min-h-11 shrink-0 content-center font-semibold text-accent underline underline-offset-4">{h.link}</a>
+    <button type="button" data-lang-hint-close aria-label={h.close} class="min-h-11 min-w-11 shrink-0 text-xl leading-none text-on-dark-muted hover:text-paper">×</button>
+  </aside>
+))}
+
+<script>
+  const KEY = 'lang-hint-closed';
+  let closed = false;
+  try {
+    closed = localStorage.getItem(KEY) === '1';
+  } catch {
+    /* storage blocked: show it, it can still be closed for this page */
+  }
+  const wanted = (navigator.languages ?? [navigator.language]).map((l) => l.toLowerCase().slice(0, 2)).find((l) => l === 'fa' || l === 'ar');
+  const hint = wanted && !closed ? document.querySelector<HTMLElement>(`[data-lang-hint="${wanted}"]`) : null;
+  if (hint) {
+    hint.hidden = false;
+    hint.querySelector('[data-lang-hint-close]')?.addEventListener('click', () => {
+      hint.hidden = true;
+      try {
+        localStorage.setItem(KEY, '1');
+      } catch {
+        /* ignore */
+      }
+    });
+  }
+</script>
