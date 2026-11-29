@@ -15,7 +15,7 @@ import SignupForm from '@components/SignupForm.astro';
 import { getPublishedArticles, getTranslatedArticles } from '@lib/articles';
 import { SITE, TOPICS } from '@lib/site';
 import { IDEAS_COPY } from '../../i18n/lists';
-import { digits, localize, type Lang } from '../../i18n/locales';
+import { worksheetHref, digits, localize, type Lang } from '../../i18n/locales';
 
 interface Props {
   lang?: Lang;
@@ -86,7 +86,7 @@ const breadcrumbSchema = {
       <h2 class="font-display text-3xl leading-[1.05] font-extrabold tracking-[-0.04em] sm:text-4xl">{t.bottom}</h2>
       <SignupForm source="ideas" cta={t.cta} lang={lang}>
         <div class="flex flex-wrap gap-3">
-          <Button href="/start/" arrow data-cta="ideas-worksheet">{t.worksheet}</Button>
+          <Button href={worksheetHref(lang)} arrow data-cta="ideas-worksheet">{t.worksheet}</Button>
           <Button href="/rss.xml" variant="secondary" data-cta="ideas-rss">{t.rss}</Button>
         </div>
       </SignupForm>

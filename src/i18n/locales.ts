@@ -15,7 +15,7 @@ export const LANGS: Record<Lang, { dir: 'ltr' | 'rtl'; label: string; short: str
 export const LANG_ORDER: Lang[] = ['en', 'fa', 'ar'];
 
 /** English paths that have fa and ar versions. Add a path here when its pages ship. */
-export const TRANSLATED = ['/', '/about/', '/about/resume/', '/balance-wheel/', '/books/', '/coaching/', '/contact/', '/ideas/', '/newsletter/', '/privacy/', '/videos/'] as const;
+export const TRANSLATED = ['/', '/about/', '/about/resume/', '/balance-wheel/', '/books/', '/coaching/', '/contact/', '/ideas/', '/newsletter/', '/privacy/', '/videos/', '/worksheet/'] as const;
 
 /**
  * Articles that have both a Persian and an Arabic translation
@@ -58,6 +58,15 @@ export function localize(path: string, lang: Lang): string {
 export function langOf(pathname: string): Lang {
   const m = pathname.match(/^\/(fa|ar)(\/|$)/);
   return m ? (m[1] as Lang) : 'en';
+}
+
+/**
+ * Where a "free worksheet" button goes: English keeps ME Studio's /start
+ * page; Persian and Arabic go to this site's printable worksheet in their
+ * own language (roadmap 10).
+ */
+export function worksheetHref(lang: Lang): string {
+  return lang === 'en' ? '/start/' : `${LANGS[lang].prefix}/worksheet/`;
 }
 
 /** The English path behind a URL in any language. */

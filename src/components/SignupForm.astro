@@ -7,7 +7,7 @@
 import Button from '@components/Button.astro';
 import { NEWSLETTER } from '@lib/site';
 import { NEWSLETTER_COPY } from '../i18n/small-pages';
-import { localize, type Lang } from '../i18n/locales';
+import { worksheetHref, localize, type Lang } from '../i18n/locales';
 
 interface Props {
   /** Button text. */
@@ -62,7 +62,7 @@ const inputId = `email-${source}`;
 ) : (
   <div class={className}>
     <slot>
-      <Button href="/start/" variant={dark ? 'primary' : 'dark'} arrow data-cta={`worksheet-${source}`}>{FORM.worksheet}</Button>
+      <Button href={worksheetHref(lang)} variant={dark ? 'primary' : 'dark'} arrow data-cta={`worksheet-${source}`}>{FORM.worksheet}</Button>
     </slot>
   </div>
 )}

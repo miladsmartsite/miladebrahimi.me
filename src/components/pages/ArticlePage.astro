@@ -27,7 +27,7 @@ import { readingMinutes, readingTime } from '@lib/reading-time';
 import { SITE, PERSON_ID, TOPICS, gaMeasurementId } from '@lib/site';
 import { ARTICLE_UI } from '../../i18n/articles';
 import { IDEAS_COPY } from '../../i18n/lists';
-import { digits, localize, type Lang } from '../../i18n/locales';
+import { worksheetHref, digits, localize, type Lang } from '../../i18n/locales';
 
 type Article = CollectionEntry<'articles'>;
 type Translation = CollectionEntry<'articleTranslations'>;
@@ -215,7 +215,7 @@ const breadcrumbSchema = {
         <h2 class="mt-4 font-display text-3xl leading-[1.05] font-extrabold tracking-[-0.04em] sm:text-4xl">{ui.worksheet.heading[0]}<span class="accent-u">{ui.worksheet.heading[1]}</span></h2>
       </div>
       <SignupForm source="article" lang={lang}>
-        <Button href="/start/" arrow data-cta="article-worksheet">{ui.worksheet.cta}</Button>
+        <Button href={worksheetHref(lang)} arrow data-cta="article-worksheet">{ui.worksheet.cta}</Button>
       </SignupForm>
     </div>
   </section>

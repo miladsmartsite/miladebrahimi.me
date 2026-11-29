@@ -15,7 +15,7 @@ import { WORKSHEET, ME_COACH, YOUTUBE } from '@lib/site';
 import { WHEEL_COPY } from '../../i18n/wheel';
 import { HOME_COPY } from '../../i18n/home';
 import { COACHING_COPY } from '../../i18n/coaching';
-import { digits, type Lang } from '../../i18n/locales';
+import { digits, worksheetHref, type Lang } from '../../i18n/locales';
 
 interface Props {
   lang?: Lang;
@@ -112,7 +112,7 @@ const scriptData = {
           <p class="mt-4 text-sm text-on-dark-muted">{t.tracker}</p>
         </div>
         <div class="flex flex-col items-start gap-3 md:items-end md:justify-end">
-          <Button href={WORKSHEET.a4} download arrow data-cta="wheel-download">{t.download}</Button>
+          <Button href={en ? WORKSHEET.a4 : worksheetHref(lang)} download={en} arrow data-cta="wheel-download">{t.download}</Button>
           <Button href={en ? ME_COACH.url : COACHING_COPY[lang].app.url} variant="secondary" data-cta="wheel-mecoach">{t.mecoach}</Button>
           <Button href={YOUTUBE.subscribeUrl} external variant="ghost" arrow data-cta="wheel-subscribe">{t.youtube}</Button>
         </div>

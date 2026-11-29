@@ -12,7 +12,7 @@ import Button from '@components/Button.astro';
 import SignupForm from '@components/SignupForm.astro';
 import { NEWSLETTER } from '@lib/site';
 import { NEWSLETTER_COPY } from '../../i18n/small-pages';
-import { digits, type Lang } from '../../i18n/locales';
+import { worksheetHref, digits, type Lang } from '../../i18n/locales';
 
 interface Props {
   lang?: Lang;
@@ -28,7 +28,7 @@ const connected = NEWSLETTER.action.length > 0;
     <div class="mt-10 max-w-xl">
       <SignupForm source="newsletter" cta={t.cta} lang={lang}>
         <p class="mb-5 text-on-dark-muted">{t.soon}</p>
-        <Button href="/start/" arrow data-cta="newsletter-worksheet">{t.worksheet}</Button>
+        <Button href={worksheetHref(lang)} arrow data-cta="newsletter-worksheet">{t.worksheet}</Button>
       </SignupForm>
     </div>
   </PageHero>

@@ -10,7 +10,7 @@ import Wordmark from '@components/Wordmark.astro';
 import Monogram from '@components/Monogram.astro';
 import Button from '@components/Button.astro';
 import { NAV_ITEMS, SOCIAL_LINKS } from '@lib/site';
-import { LANGS, LANG_ORDER, englishPath, isTranslated, localize, type Lang } from '../i18n/locales';
+import { worksheetHref, LANGS, LANG_ORDER, englishPath, isTranslated, localize, type Lang } from '../i18n/locales';
 import { UI } from '../i18n/ui';
 
 interface Props {
@@ -85,7 +85,7 @@ const home = localize('/', lang);
         ))}
       </nav>
       {!minimal && (
-        <Button href="/start/" size="small" class="max-sm:hidden" data-cta="header-worksheet">{t.freeWorksheet}</Button>
+        <Button href={worksheetHref(lang)} size="small" class="max-sm:hidden" data-cta="header-worksheet">{t.freeWorksheet}</Button>
       )}
       {!minimal && (
         <button
@@ -123,7 +123,7 @@ const home = localize('/', lang);
           ))}
         </ul>
         <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Button href="/start/" data-cta="menu-worksheet">{t.getWorksheet}</Button>
+          <Button href={worksheetHref(lang)} data-cta="menu-worksheet">{t.getWorksheet}</Button>
           {SOCIAL_LINKS.map((s) => (
             <a href={s.href} target="_blank" rel="noopener noreferrer" class="label ltr flex min-h-11 items-center text-on-dark-muted hover:text-paper">{s.label}</a>
           ))}

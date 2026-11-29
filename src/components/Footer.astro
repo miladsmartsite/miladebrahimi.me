@@ -7,7 +7,7 @@
 import Wordmark from '@components/Wordmark.astro';
 import Button from '@components/Button.astro';
 import { SITE, NAV_ITEMS, SOCIAL_LINKS, YOUTUBE } from '@lib/site';
-import { digits, isTranslated, localize, type Lang } from '../i18n/locales';
+import { worksheetHref, digits, isTranslated, localize, type Lang } from '../i18n/locales';
 import { UI } from '../i18n/ui';
 
 interface Props {
@@ -40,7 +40,7 @@ const more = [
         </a>
         <p class="mt-8 max-w-sm text-on-dark-muted">{f.blurb}</p>
         <div class="mt-6">
-          <Button href="/start/" arrow data-cta="footer-worksheet">{t.getWorksheet}</Button>
+          <Button href={worksheetHref(lang)} arrow data-cta="footer-worksheet">{t.getWorksheet}</Button>
         </div>
       </div>
 

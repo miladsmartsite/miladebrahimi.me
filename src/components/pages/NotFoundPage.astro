@@ -8,7 +8,7 @@
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Button from '@components/Button.astro';
 import { NOT_FOUND_COPY } from '../../i18n/small-pages';
-import { digits, localize, type Lang } from '../../i18n/locales';
+import { worksheetHref, digits, localize, type Lang } from '../../i18n/locales';
 
 interface Props {
   lang?: Lang;
@@ -37,7 +37,7 @@ const t = NOT_FOUND_COPY[lang];
       <div class="mt-9 flex flex-wrap gap-3">
         <Button href={localize('/', lang)} arrow>{t.home}</Button>
         <Button href={localize('/ideas/', lang)} variant="secondary">{t.ideas}</Button>
-        <Button href="/start/" variant="secondary">{t.worksheet}</Button>
+        <Button href={worksheetHref(lang)} variant="secondary">{t.worksheet}</Button>
       </div>
     </div>
   </section>

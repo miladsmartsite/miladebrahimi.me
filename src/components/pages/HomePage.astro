@@ -23,7 +23,7 @@ import { getVideos } from '@lib/youtube';
 import { PILLARS, OFFERS, YOUTUBE } from '@lib/site';
 import { HOME_COPY } from '../../i18n/home';
 import { UI } from '../../i18n/ui';
-import { digits, localize, type Lang } from '../../i18n/locales';
+import { worksheetHref, digits, localize, type Lang } from '../../i18n/locales';
 
 interface Props {
   lang?: Lang;
@@ -60,7 +60,7 @@ const exampleScores = [7, 5, 6, 8, 4, 6, 7, 5];
           {t.sub}
         </p>
         <div class="mt-9 flex flex-wrap gap-3">
-          <Button href="/start/" arrow data-cta="home-hero-worksheet">{t.ctaWheel}</Button>
+          <Button href={worksheetHref(lang)} arrow data-cta="home-hero-worksheet">{t.ctaWheel}</Button>
           <Button href={localize('/videos/', lang)} variant="secondary" data-cta="home-hero-videos">{t.ctaVideos}</Button>
         </div>
       </div>
@@ -158,7 +158,7 @@ const exampleScores = [7, 5, 6, 8, 4, 6, 7, 5];
           {t.band.text}
         </p>
         <SignupForm source="home-band" tone="paper" lang={lang}>
-          <Button href="/start/" variant="dark" arrow data-cta="home-band-worksheet">{ui.getWorksheet}</Button>
+          <Button href={worksheetHref(lang)} variant="dark" arrow data-cta="home-band-worksheet">{ui.getWorksheet}</Button>
         </SignupForm>
       </div>
     </div>

@@ -13,7 +13,7 @@ import VideoCard from '@components/VideoCard.astro';
 import { getVideos } from '@lib/youtube';
 import { SITE, YOUTUBE } from '@lib/site';
 import { VIDEOS_COPY } from '../../i18n/lists';
-import type { Lang } from '../../i18n/locales';
+import { worksheetHref, type Lang } from '../../i18n/locales';
 
 interface Props {
   lang?: Lang;
@@ -53,7 +53,7 @@ const listSchema =
   <PageHero kicker={t.kicker} title={t.heading} subtitle={t.subtitle}>
     <div class="mt-9 flex flex-wrap gap-3">
       <Button href={YOUTUBE.subscribeUrl} external arrow data-cta="videos-subscribe">{t.subscribe}</Button>
-      <Button href="/start/" variant="secondary" data-cta="videos-worksheet">{t.worksheet}</Button>
+      <Button href={worksheetHref(lang)} variant="secondary" data-cta="videos-worksheet">{t.worksheet}</Button>
     </div>
     {t.note && <p class="mt-6 text-sm text-on-dark-muted">{t.note}</p>}
   </PageHero>
