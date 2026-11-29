@@ -1,0 +1,283 @@
+---
+/**
+ * Generator for the Persian and Arabic diagrams of "How to Change Your Life
+ * in 40 Days" (roadmap 17). Not a page for visitors: it is only built when
+ * BUILD_DIAGRAMS=1 (see `npm run diagrams`), never in a normal build or
+ * deploy. scripts/article-diagrams.mjs photographs each 1920px-wide
+ * diagram into public/images/articles/forty-days/<lang>/. Same layout as
+ * the English originals; text from src/i18n/diagrams.ts.
+ */
+import '@styles/global.css';
+import { DIAGRAMS } from '../../i18n/diagrams';
+import { digits } from '../../i18n/locales';
+
+export function getStaticPaths() {
+  if (process.env.BUILD_DIAGRAMS !== '1') return [];
+  return [{ params: { lang: 'fa' } }, { params: { lang: 'ar' } }];
+}
+
+const lang = Astro.params.lang as 'fa' | 'ar';
+const d = DIAGRAMS[lang];
+const n = (v: number | string) => digits(String(v), lang);
+
+// The Balance Wheel example (book p. 59 order); relationships is the flat spot.
+const scores = [7, 5, 6, 8, 3, 6, 7, 5];
+const R = 275;
+const C = 310;
+const angle = (i: number) => -Math.PI / 2 + (i * Math.PI) / 4;
+const pt = (i: number, r: number) => [C + r * Math.cos(angle(i)), C + r * Math.sin(angle(i))];
+const shape = scores.map((s, i) => pt(i, (R * s) / 10).map((v) => v.toFixed(1)).join(',')).join(' ');
+// 40 days, 7 per row; a walk on the first five days of each of the first five weeks.
+const walked = (day: number) => day <= 35 && ((day - 1) % 7) < 5;
+---
+
+<!doctype html>
+<html lang={lang} dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Diagrams {lang}</title>
+    <style>
+      body { margin: 0; background: #888; }
+      .dg h3 { font-weight: 800; }
+      .dg { width: 1920px; box-sizing: border-box; padding: 96px 115px 84px; background: var(--color-paper-dim); color: var(--color-ink); font-family: var(--font-body); margin-bottom: 40px; }
+      .kicker { color: var(--color-accent-ink); font-weight: 700; font-size: 32px; margin: 0; }
+      .title { font-family: var(--font-display); font-weight: 800; font-size: 76px; line-height: 1.35; margin: 22px 0 0; }
+      .title .acc { color: var(--color-accent-ink); text-decoration: underline; text-decoration-thickness: 8px; text-underline-offset: 18px; text-decoration-color: var(--color-accent-ink); }
+      .body { margin-top: 56px; }
+      .foot { margin-top: 64px; border-top: 3px solid var(--color-line); padding-top: 44px; display: flex; justify-content: space-between; align-items: baseline; gap: 48px; font-size: 34px; color: var(--color-meta); line-height: 1.6; }
+      .foot b { color: var(--color-ink); font-weight: 700; }
+      .pages { white-space: nowrap; }
+      .lb { font-weight: 700; font-size: 30px; color: var(--color-meta); margin: 0; }
+      .paper { background: var(--color-paper); }
+      .row { display: flex; gap: 0; align-items: stretch; }
+      /* barriers */
+      .bar-you { width: 240px; border: 4px solid var(--color-ink); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+      .bar-you strong { font-size: 40px; }
+      .bar-you span { font-size: 30px; color: var(--color-meta); }
+      .bar-link { width: 70px; align-self: center; height: 3px; background: var(--color-line); }
+      .bar-item { flex: 1; border-inline-start: 22px solid var(--color-ink); padding: 40px 32px; }
+      .bar-item .num { color: var(--color-accent-ink); font-weight: 800; font-size: 36px; font-family: var(--font-display); }
+      .bar-item h3 { margin: 14px 0 0; font-family: var(--font-display); font-size: 50px; line-height: 1.3; }
+      .bar-item p { margin: 18px 0 0; font-size: 34px; line-height: 1.6; color: var(--color-body); }
+      .bar-change { width: 240px; background: var(--color-accent-ink); color: var(--color-paper); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 800; font-size: 46px; }
+      /* wheel */
+      .wheel { display: grid; grid-template-columns: 960px 1fr; gap: 80px; align-items: center; }
+      .wheel svg text { font-family: var(--font-display); font-weight: 700; font-size: 30px; fill: var(--color-meta); }
+      .pat { border-top: 3px solid var(--color-line); padding: 26px 0; }
+      .pat h3 { margin: 0; font-family: var(--font-display); font-size: 44px; }
+      .pat p { margin: 8px 0 0; font-size: 34px; color: var(--color-meta); }
+      /* values */
+      .values { display: grid; grid-template-columns: repeat(4, 1fr) ; gap: 60px; align-items: end; }
+      .vbox { border: 4px solid var(--color-ink); display: flex; align-items: flex-end; padding: 0 36px 22px; font-family: var(--font-display); font-weight: 800; font-size: 120px; line-height: 1; }
+      .vbox.last { background: var(--color-accent-ink); border-color: var(--color-accent-ink); color: var(--color-paper); }
+      .values h3 { margin: 26px 0 0; font-family: var(--font-display); font-size: 46px; }
+      .values p { margin: 10px 0 0; font-size: 34px; line-height: 1.55; color: var(--color-meta); }
+      /* pain */
+      .pain { display: grid; grid-template-columns: 1fr 140px 1fr; column-gap: 0; }
+      .pain .head { padding-bottom: 26px; border-bottom: 5px solid var(--color-ink); }
+      .pain .head.acc { border-color: var(--color-accent-ink); }
+      .pain .head.acc .lb { color: var(--color-accent-ink); }
+      .pain .cell { padding: 40px 0; border-bottom: 3px solid var(--color-line); font-size: 44px; }
+      .pain .old { text-decoration: line-through; text-decoration-color: var(--color-accent-ink); text-decoration-thickness: 3px; color: var(--color-meta); }
+      .pain .new { font-family: var(--font-display); font-weight: 700; }
+      .pain .arrow { display: flex; align-items: center; justify-content: center; color: var(--color-accent-ink); font-size: 44px; transform: scaleX(-1); }
+      /* bowl */
+      .bowl { position: relative; height: 700px; }
+      .bowl .dish { position: absolute; inset: 60px 150px 30px; border: 7px solid var(--color-ink); border-top: 0; border-radius: 0 0 50% 50% / 0 0 100% 100%; background: var(--color-paper); }
+      .bowl .main { position: absolute; top: 0; inset-inline: 0; margin: 0 auto; width: fit-content; background: var(--color-ink); color: var(--color-paper); font-family: var(--font-display); font-weight: 800; font-size: 50px; padding: 26px 50px; }
+      .bowl .items { position: absolute; top: 180px; inset-inline: 270px; display: grid; grid-template-columns: 1fr 1fr; gap: 30px 44px; }
+      .bowl .items div { border: 4px solid var(--color-accent-ink); background: var(--color-paper-dim); padding: 28px 32px; font-family: var(--font-display); font-weight: 700; font-size: 38px; line-height: 1.4; min-height: 100px; }
+      /* forty */
+      .forty { display: grid; grid-template-columns: 560px 1fr; gap: 50px; }
+      .forty h3 { margin: 10px 0 40px; font-family: var(--font-display); font-size: 52px; line-height: 1.35; }
+      .forty .note { font-size: 34px; color: var(--color-meta); line-height: 1.6; }
+      .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 18px; }
+      .day { position: relative; aspect-ratio: 1; border: 3px solid var(--color-line); background: var(--color-paper); }
+      .day span { position: absolute; top: 12px; inset-inline-start: 14px; font-size: 26px; color: var(--color-meta); }
+      .day.w { border-color: var(--color-accent-ink); background: var(--color-accent-tint); }
+      .day.w::after { content: ''; position: absolute; bottom: 12px; inset-inline-end: 14px; width: 34px; height: 34px; border-radius: 50%; background: var(--color-accent-ink); }
+      .legend { display: flex; justify-content: space-between; margin-top: 30px; font-size: 34px; color: var(--color-meta); }
+      .legend b { color: var(--color-ink); font-family: var(--font-display); font-size: 40px; }
+      .dot { display: inline-block; width: 28px; height: 28px; border-radius: 50%; background: var(--color-accent-ink); vertical-align: middle; margin-inline-end: 14px; }
+      /* morning */
+      .morning { display: grid; grid-template-columns: 1016px 1fr; gap: 56px; align-items: start; }
+      .mbox { border: 5px solid var(--color-ink); padding: 52px 56px; }
+      .mbox .lb { color: var(--color-accent-ink); }
+      .mblock { padding: 26px 0; border-bottom: 3px solid var(--color-line); }
+      .mblock h3 { margin: 0; font-family: var(--font-display); font-size: 44px; }
+      .mblock p { margin: 6px 0 0; font-size: 32px; color: var(--color-meta); }
+      .three h3 { margin: 30px 0 16px; font-family: var(--font-display); font-size: 44px; }
+      .task { display: flex; align-items: center; gap: 26px; margin-top: 18px; }
+      .task i { font-style: normal; width: 70px; height: 70px; background: var(--color-accent-ink); color: var(--color-paper); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 800; font-size: 38px; }
+      .task div { flex: 1; height: 3px; background: var(--color-line); margin-top: 40px; }
+      .todo p.item { font-size: 40px; color: var(--color-meta); padding: 26px 0; border-bottom: 3px solid var(--color-line); margin: 0; }
+      .todo p.n { font-size: 32px; color: var(--color-meta); margin-top: 30px; line-height: 1.6; }
+      /* night */
+      .qs { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; }
+      .qs > div { border-top: 9px solid var(--color-accent-ink); padding-top: 30px; }
+      .qs > div + div { border-color: var(--color-ink); }
+      .qs .ql { color: var(--color-accent-ink); font-family: var(--font-display); font-weight: 700; font-size: 38px; }
+      .qs h3 { margin: 16px 0 0; font-family: var(--font-display); font-size: 54px; line-height: 1.35; }
+      .ten { display: flex; gap: 10px; margin-top: 24px; }
+      .ten div { color: var(--color-paper); padding: 22px 24px; display: flex; flex-direction: column; justify-content: space-between; min-height: 170px; font-family: var(--font-display); font-weight: 700; font-size: 30px; line-height: 1.3; }
+      .ten b { font-size: 46px; font-weight: 800; }
+      .scale { display: grid; grid-template-columns: 3fr 3fr 4fr; margin-top: 30px; font-size: 34px; color: var(--color-meta); }
+      .scale div { border-top: 4px solid var(--color-line); padding-top: 18px; }
+      .scale div:nth-child(2) { border-color: #c9a878; }
+      .scale div:nth-child(3) { border-color: var(--color-accent-ink); }
+      .scale b { color: var(--color-ink); }
+    </style>
+  </head>
+  <body>
+    <!-- 1 barriers -->
+    <section class="dg" id="barriers">
+      <p class="kicker">{d.barriers.kicker}</p>
+      <h1 class="title">{d.barriers.title[0]}<span class="acc">{d.barriers.title[1]}</span>{d.barriers.title[2]}</h1>
+      <div class="body row" style="height: 460px">
+        <div class="bar-you paper"><strong>{d.barriers.you[0]}</strong><span>{d.barriers.you[1]}</span></div>
+        {d.barriers.items.map(([h, q], i) => (
+          <>
+            <div class="bar-link"></div>
+            <div class="bar-item paper"><div class="num">{n(`0${i + 1}`)}</div><h3>{h}</h3><p>{q}</p></div>
+          </>
+        ))}
+        <div class="bar-link"></div>
+        <div class="bar-change">{d.barriers.change}</div>
+      </div>
+      <div class="foot"><span>{d.barriers.foot[0]}<b>{d.barriers.foot[1]}</b>{d.barriers.foot[2]}</span><span class="pages">{d.barriers.pages}</span></div>
+    </section>
+
+    <!-- 2 wheel -->
+    <section class="dg" id="balance-wheel">
+      <p class="kicker">{d.wheel.kicker}</p>
+      <h1 class="title">{d.wheel.title[0]}<span class="acc">{d.wheel.title[1]}</span>{d.wheel.title[2]}</h1>
+      <div class="body wheel">
+        <svg viewBox="-150 -40 920 700" width="960" style="direction: ltr">
+          <g fill="none" stroke="#b9b1a3" stroke-width="2">
+            {[2, 4, 6, 8].map((k) => <circle cx={C} cy={C} r={(R * k) / 10} stroke="#d9d3c8" />)}
+            <circle cx={C} cy={C} r={R} stroke-width="3" />
+          </g>
+          <g stroke="#b9b1a3" stroke-width="2">{scores.map((_, i) => { const [x, y] = pt(i, R); return <line x1={C} y1={C} x2={x} y2={y} />; })}</g>
+          <polygon points={shape} fill="rgba(154,107,42,.15)" stroke="#9a6b2a" stroke-width="5" stroke-linejoin="round" />
+          {scores.map((s, i) => { const [x, y] = pt(i, (R * s) / 10); return <circle cx={x} cy={y} r={i === 4 ? 14 : 8} fill={i === 4 ? '#141414' : '#9a6b2a'} />; })}
+          {d.wheel.areas.map((a, i) => {
+            const c = Math.cos(angle(i));
+            const s = Math.sin(angle(i));
+            const [x, y] = pt(i, R + 34);
+            return (
+              <text x={x} y={y + (s > 0.5 ? 34 : s < -0.5 ? -8 : 12)} text-anchor={c > 0.3 ? 'end' : c < -0.3 ? 'start' : 'middle'} style={i === 4 ? 'fill:#9a6b2a' : ''} direction="rtl">
+                {a} {n(scores[i])}
+              </text>
+            );
+          })}
+        </svg>
+        <div>
+          <p class="lb">{d.wheel.panel}</p>
+          <p style="font-size: 38px; line-height: 1.6; margin: 18px 0 30px">{d.wheel.text}</p>
+          {d.wheel.patterns.map(([h, q]) => <div class="pat"><h3>{h}</h3><p>{q}</p></div>)}
+        </div>
+      </div>
+      <div class="foot"><span>{d.wheel.foot[0]}<b>{d.wheel.foot[1]}</b>{d.wheel.foot[2]}</span><span class="pages">{d.wheel.pages}</span></div>
+    </section>
+
+    <!-- 3 values -->
+    <section class="dg" id="values">
+      <p class="kicker">{d.values.kicker}</p>
+      <h1 class="title">{d.values.title[0]}<span class="acc">{d.values.title[1]}</span>{d.values.title[2]}</h1>
+      <div class="body values">
+        {d.values.steps.map(([num, h, p], i) => (
+          <div>
+            <div class:list={['vbox', i < 3 && 'paper', i === 3 && 'last']} style={`height: ${[480, 380, 285, 190][i]}px`}>{n(num)}</div>
+            <h3>{h}</h3>
+            <p>{p}</p>
+          </div>
+        ))}
+      </div>
+      <div class="foot"><span>{d.values.foot[0]}<b>{d.values.foot[1]}</b>{d.values.foot[2]}</span><span class="pages">{d.values.pages}</span></div>
+    </section>
+
+    <!-- 4 pain and pleasure -->
+    <section class="dg" id="pain-pleasure">
+      <p class="kicker">{d.pain.kicker}</p>
+      <h1 class="title">{d.pain.title[0]}<span class="acc">{d.pain.title[1]}</span>{d.pain.title[2]}</h1>
+      <div class="body pain">
+        <div class="head"><p class="lb">{d.pain.cols[0]}</p></div><div></div><div class="head acc"><p class="lb">{d.pain.cols[1]}</p></div>
+        {d.pain.rows.map(([a, b]) => (
+          <>
+            <div class="cell old">{a}</div><div class="arrow">→</div><div class="cell new">{b}</div>
+          </>
+        ))}
+      </div>
+      <div class="foot"><span>{d.pain.foot[0]}<b>{d.pain.foot[1]}</b>{d.pain.foot[2]}</span><span class="pages">{d.pain.pages}</span></div>
+    </section>
+
+    <!-- 5 goal bowl -->
+    <section class="dg" id="goal-bowl">
+      <p class="kicker">{d.bowl.kicker}</p>
+      <h1 class="title">{d.bowl.title[0]}<span class="acc">{d.bowl.title[1]}</span>{d.bowl.title[2]}</h1>
+      <div class="body bowl">
+        <div class="dish"></div>
+        <div class="main">{d.bowl.main}</div>
+        <div class="items">{d.bowl.items.map((it) => <div>{it}</div>)}</div>
+      </div>
+      <div class="foot"><span>{d.bowl.foot[0]}<b>{d.bowl.foot[1]}</b>{d.bowl.foot[2]}</span><span class="pages">{d.bowl.pages}</span></div>
+    </section>
+
+    <!-- 6 forty days -->
+    <section class="dg" id="forty-days">
+      <p class="kicker">{d.forty.kicker}</p>
+      <h1 class="title">{d.forty.title[0]}<span class="acc">{d.forty.title[1]}</span>{d.forty.title[2]}</h1>
+      <div class="body forty">
+        <div>
+          <p class="lb">{d.forty.goal[0]}</p><h3>{d.forty.goal[1]}</h3>
+          <p class="lb">{d.forty.micro[0]}</p><h3>{d.forty.micro[1]}</h3>
+          <p class="note">{d.forty.note}</p>
+        </div>
+        <div>
+          <div class="cal">{Array.from({ length: 40 }, (_, i) => i + 1).map((day) => <div class:list={['day', walked(day) && 'w']}><span>{n(day)}</span></div>)}</div>
+          <div class="legend"><span><i class="dot"></i>{d.forty.legend}</span><b>{d.forty.count}</b></div>
+        </div>
+      </div>
+      <div class="foot"><span>{d.forty.foot[0]}<b>{d.forty.foot[1]}</b>{d.forty.foot[2]}</span><span class="pages">{d.forty.pages}</span></div>
+    </section>
+
+    <!-- 7 morning -->
+    <section class="dg" id="morning">
+      <p class="kicker">{d.morning.kicker}</p>
+      <h1 class="title">{d.morning.title[0]}<span class="acc">{d.morning.title[1]}</span>{d.morning.title[2]}</h1>
+      <div class="body morning">
+        <div class="mbox paper">
+          <p class="lb">{d.morning.box}</p>
+          {d.morning.blocks.map(([h, p]) => <div class="mblock"><h3>{h}</h3><p>{p}</p></div>)}
+          <div class="three"><h3>{d.morning.three}</h3>{[1, 2, 3].map((k) => <div class="task"><i>{n(k)}</i><div></div></div>)}</div>
+        </div>
+        <div class="todo">
+          <p class="lb">{d.morning.listLabel}</p>
+          {d.morning.list.map((it) => <p class="item">{it}</p>)}
+          <p class="n">{d.morning.listNote}</p>
+        </div>
+      </div>
+      <div class="foot"><span>{d.morning.foot[0]}<b>{d.morning.foot[1]}</b>{d.morning.foot[2]}</span><span class="pages">{d.morning.pages}</span></div>
+    </section>
+
+    <!-- 8 night score -->
+    <section class="dg" id="night-score">
+      <p class="kicker">{d.night.kicker}</p>
+      <h1 class="title">{d.night.title[0]}<span class="acc">{d.night.title[1]}</span>{d.night.title[2]}</h1>
+      <div class="body">
+        <div class="qs">{d.night.questions.map(([l, q]) => <div><div class="ql">{l}</div><h3>{q}</h3></div>)}</div>
+        <p class="lb" style="margin-top: 60px">{d.night.tenLabel}</p>
+        <div class="ten">
+          {d.night.parts.map((p, i) => (
+            <div style={`flex: ${[1.1, 1.1, 3, 3, 2][i]}; background: ${['#141414', '#3d3a35', '#9a6b2a', '#b98d52', '#6b665e'][i]}`}>
+              <b>{n([1, 1, 3, 3, 2][i])}</b><span>{p}</span>
+            </div>
+          ))}
+        </div>
+        <div class="scale">{d.night.scale.map(([a, b]) => <div><b>{a}</b> · {b}</div>)}</div>
+      </div>
+      <div class="foot"><span>{d.night.foot[0]}<b>{d.night.foot[1]}</b>{d.night.foot[2]}</span><span class="pages">{d.night.pages}</span></div>
+    </section>
+  </body>
+</html>

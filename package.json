@@ -13,7 +13,8 @@
     "test": "node --experimental-strip-types --test \"tests/**/*.test.ts\"",
     "check:dist": "node scripts/check-dist.mjs",
     "copy:snapshot": "node --experimental-strip-types scripts/copy-snapshot.ts",
-    "og": "node scripts/og-images.mjs"
+    "og": "node scripts/og-images.mjs",
+    "diagrams": "node scripts/article-diagrams.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
