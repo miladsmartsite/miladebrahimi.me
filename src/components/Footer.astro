@@ -7,6 +7,7 @@
 import Wordmark from '@components/Wordmark.astro';
 import Button from '@components/Button.astro';
 import { SITE, NAV_ITEMS, SOCIAL_LINKS, YOUTUBE } from '@lib/site';
+import { rssHref } from '@lib/rss-feed';
 import { worksheetHref, digits, isTranslated, localize, type Lang } from '../i18n/locales';
 import { UI } from '../i18n/ui';
 
@@ -27,7 +28,7 @@ const more = [
   link(f.workResume, '/about/resume/'),
   link(f.contact, '/contact/'),
   link(f.privacy, '/privacy/'),
-  { label: 'RSS', href: '/rss.xml', english: false },
+  { label: 'RSS', href: rssHref(lang), english: false },
 ];
 ---
 

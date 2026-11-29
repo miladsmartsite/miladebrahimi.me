@@ -5,6 +5,7 @@ import Analytics from '@components/Analytics.astro';
 import Header from '@components/Header.astro';
 import Footer from '@components/Footer.astro';
 import LanguageHint from '@components/LanguageHint.astro';
+import { rssHref, rssTitle } from '@lib/rss-feed';
 import { SITE, SOCIAL_LINKS, PERSON_ID } from '@lib/site';
 import { LANGS, LANG_ORDER, englishPath, isTranslated, localize, type Lang } from '../i18n/locales';
 import { UI } from '../i18n/ui';
@@ -71,7 +72,7 @@ const jsonLd = {
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#141414" />
-    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} · Ideas`} href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={rssTitle(lang)} href={rssHref(lang)} />
     <meta name="generator" content={Astro.generator} />
     <SEO title={title} description={description} image={image} type={type} noindex={noindex} lang={lang} />
     {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}

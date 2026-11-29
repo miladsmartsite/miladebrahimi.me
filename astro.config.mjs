@@ -31,7 +31,8 @@ const lastmodByPath = new Map();
 for (const file of fs.readdirSync(articlesDir)) {
   if (!file.endsWith('.md') || file === 'README.md') continue;
   const text = fs.readFileSync(path.join(articlesDir, file), 'utf-8');
-  const field = (name) => text.match(new RegExp(`^${name}:\s*(.+)$`, 'm'))?.[1].trim().replace(/^["']|["']$/g, '');
+  /** @param {string} name */
+  const field = (name) => text.match(new RegExp(`^${name}:\\s*(.+)$`, 'm'))?.[1].trim().replace(/^["']|["']$/g, '');
   const updated = field('updatedDate');
   const date = updated ? new Date(updated) : parsePublishDate(field('publishDate') ?? '');
   if (Number.isNaN(date.getTime())) continue;

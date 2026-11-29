@@ -13,6 +13,7 @@ import IdeaRow from '@components/IdeaRow.astro';
 import Button from '@components/Button.astro';
 import SignupForm from '@components/SignupForm.astro';
 import { getPublishedArticles, getTranslatedArticles } from '@lib/articles';
+import { rssHref } from '@lib/rss-feed';
 import { SITE, TOPICS } from '@lib/site';
 import { IDEAS_COPY } from '../../i18n/lists';
 import { worksheetHref, digits, localize, type Lang } from '../../i18n/locales';
@@ -87,7 +88,7 @@ const breadcrumbSchema = {
       <SignupForm source="ideas" cta={t.cta} lang={lang}>
         <div class="flex flex-wrap gap-3">
           <Button href={worksheetHref(lang)} arrow data-cta="ideas-worksheet">{t.worksheet}</Button>
-          <Button href="/rss.xml" variant="secondary" data-cta="ideas-rss">{t.rss}</Button>
+          <Button href={rssHref(lang)} variant="secondary" data-cta="ideas-rss">{t.rss}</Button>
         </div>
       </SignupForm>
     </div>
