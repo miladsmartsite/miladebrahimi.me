@@ -77,6 +77,7 @@ const home = localize('/', lang);
             hreflang={LANGS[s.lang].hreflang}
             lang={s.lang}
             title={s.name}
+            data-lang-choice={s.lang}
             aria-current={s.current ? 'true' : undefined}
             class:list={['flex min-h-11 min-w-9 items-center justify-center px-1.5 text-[13px] font-semibold transition-colors', s.current ? 'text-accent' : 'text-on-dark-muted hover:text-paper']}
           >
@@ -153,4 +154,17 @@ const home = localize('/', lang);
     });
     window.matchMedia('(min-width: 1280px)').addEventListener('change', (e) => e.matches && set(false));
   }
+</script>
+
+<script>
+  // Roadmap 46: remember the language a visitor picks (see BaseLayout).
+  document.querySelectorAll<HTMLElement>('[data-lang-choice]').forEach((a) =>
+    a.addEventListener('click', () => {
+      try {
+        localStorage.setItem('lang-choice', a.dataset.langChoice!);
+      } catch {
+        /* storage blocked: nothing to remember */
+      }
+    }),
+  );
 </script>

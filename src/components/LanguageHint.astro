@@ -30,7 +30,8 @@ const hints = (['fa', 'ar'] as const).map((l) => ({ lang: l, href: localize(enPa
   const KEY = 'lang-hint-closed';
   let closed = false;
   try {
-    closed = localStorage.getItem(KEY) === '1';
+    // Closed before, or the visitor picked English on purpose (roadmap 46).
+    closed = localStorage.getItem(KEY) === '1' || localStorage.getItem('lang-choice') === 'en';
   } catch {
     /* storage blocked: show it, it can still be closed for this page */
   }

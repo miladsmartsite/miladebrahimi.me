@@ -74,6 +74,15 @@ const breadcrumbSchema =
     ? { '@type': 'BreadcrumbList', itemListElement: [...crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, ...c })), { '@type': 'ListItem', position: crumbs.length + 1, name: pageName }] }
     : undefined;
 
+// Roadmap 46: a visitor who picked Persian or Arabic with the switcher and
+// later arrives from outside the site on an English page that has a
+// translation goes straight to it. Moving around inside the site is never
+// redirected, so "EN" always works; search engines keep no choice.
+const rememberedLanguage =
+  lang === 'en' && alternates.length > 0 && !noindex
+    ? `(function(){try{var c=localStorage.getItem('lang-choice');var to=${JSON.stringify({ fa: localize(enPath, 'fa'), ar: localize(enPath, 'ar') })}[c];var r=document.referrer;if(to&&!(r&&new URL(r).origin===location.origin))location.replace(to+location.search+location.hash);}catch(e){}})();`
+    : '';
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [personSchema, websiteSchema, ...(noindex ? [] : [webPageSchema]), ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...extra],
@@ -86,6 +95,9 @@ const jsonLd = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>document.documentElement.classList.add('js');</script>
+    {rememberedLanguage && (
+      <script is:inline set:html={rememberedLanguage} />
+    )}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
