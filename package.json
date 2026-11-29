@@ -12,7 +12,8 @@
     "astro": "astro",
     "test": "node --experimental-strip-types --test \"tests/**/*.test.ts\"",
     "check:dist": "node scripts/check-dist.mjs",
-    "copy:snapshot": "node --experimental-strip-types scripts/copy-snapshot.ts"
+    "copy:snapshot": "node --experimental-strip-types scripts/copy-snapshot.ts",
+    "og": "node scripts/og-images.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",

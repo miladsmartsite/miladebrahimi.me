@@ -79,6 +79,12 @@ jobs:
         env:
           PUBLIC_GA_MEASUREMENT_ID: ${{ vars.PUBLIC_GA_MEASUREMENT_ID }}
 
+      # A 1200×630 share image for every page, drawn in Chrome (preinstalled
+      # on the runner) so Persian and Arabic are shaped correctly. Without
+      # Chrome it falls back to the default image; it never fails the deploy.
+      - name: Make share images
+        run: npm run og
+
       # Every Persian/Arabic page has its other-language and English
       # counterparts, the right lang/dir, and hreflang links.
       - name: Check the three languages line up

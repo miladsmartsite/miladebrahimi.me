@@ -17,7 +17,7 @@ interface Props {
 const {
   title,
   description = SITE.defaultDescription,
-  image = SITE.defaultOgImage,
+  image,
   canonicalURL = Astro.url,
   type = 'website',
   noindex = false,
@@ -32,7 +32,10 @@ const OG_LOCALE: Record<Lang, string> = { en: 'en_US', fa: 'fa_IR', ar: 'ar_OM' 
 // appended. Checking for the name already being present (rather than
 // exact equality) keeps this working for both without a special case.
 const pageTitle = title.includes(SITE.name) || title.includes(NAME[lang]) ? title : `${title} · ${NAME[lang]}`;
-const resolvedImage = image ? new URL(image, Astro.site) : undefined;
+// Every indexable page gets its own share image (roadmap 30), made after the
+// build by scripts/og-images.mjs at /og/<path>.png; /og/home.png for "/".
+const ownCard = `/og${Astro.url.pathname === '/' ? '/home' : Astro.url.pathname.replace(/\/$/, '').replace(/^\/(fa|ar)$/, '/$1/home')}.png`;
+const resolvedImage = new URL(image ?? (noindex ? SITE.defaultOgImage : ownCard), Astro.site);
 ---
 
 <title>{pageTitle}</title>

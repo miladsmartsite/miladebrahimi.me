@@ -1,0 +1,131 @@
+---
+/**
+ * The template for every page's share image (roadmap 30). Not a page for
+ * visitors: scripts/og-images.mjs opens it in Chrome after the build, fills
+ * it in for each page with window.renderCard(...), photographs the 1200×630
+ * card into dist/og/, and then removes this page from dist. Chrome is used
+ * (not an SVG renderer) so Persian and Arabic are shaped and laid out right
+ * to left exactly like the site, with the site's own fonts.
+ */
+import '@styles/global.css';
+---
+
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Share card</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #141414;
+      }
+      #card {
+        width: 1200px;
+        height: 630px;
+        box-sizing: border-box;
+        padding: 64px 72px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: #141414;
+        color: #f4efe6;
+        font-family: var(--font-body);
+      }
+      #card .brand {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        font-family: var(--font-display);
+        font-weight: 800;
+      }
+      #card .mono {
+        font-size: 34px;
+        letter-spacing: -0.04em;
+        border-bottom: 5px solid #c49a5a;
+        line-height: 1.05;
+        direction: ltr;
+      }
+      #card .name {
+        font-size: 30px;
+        letter-spacing: -0.02em;
+      }
+      #card .kicker {
+        color: #c49a5a;
+        font-weight: 700;
+        font-size: 24px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        margin: 0 0 18px;
+      }
+      #card h1 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-weight: 800;
+        line-height: 1.04;
+        letter-spacing: -0.04em;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      #card .foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        color: #a8a196;
+        font-size: 24px;
+      }
+      #card .bar {
+        width: 96px;
+        height: 6px;
+        background: #c49a5a;
+        margin-bottom: 18px;
+      }
+      #card .site {
+        direction: ltr;
+        font-weight: 600;
+        color: #f4efe6;
+      }
+      :root[dir='rtl'] #card .kicker {
+        letter-spacing: 0;
+      }
+      :root[dir='rtl'] #card h1 {
+        line-height: 1.35;
+        letter-spacing: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="card">
+      <div class="brand"><span class="mono">ME</span><span class="name" id="name">Milad Ebrahimi</span></div>
+      <div>
+        <p class="kicker" id="kicker"></p>
+        <h1 id="title"></h1>
+      </div>
+      <div>
+        <div class="bar"></div>
+        <div class="foot"><span id="tagline"></span><span class="site">miladebrahimi.me</span></div>
+      </div>
+    </div>
+    <script is:inline>
+      window.renderCard = function (d) {
+        document.documentElement.lang = d.lang;
+        document.documentElement.dir = d.lang === 'en' ? 'ltr' : 'rtl';
+        document.getElementById('name').textContent = d.name;
+        document.getElementById('kicker').textContent = d.kicker || '';
+        document.getElementById('tagline').textContent = d.tagline || '';
+        var t = document.getElementById('title');
+        t.textContent = d.title;
+        var len = d.title.length;
+        t.style.fontSize = (len > 70 ? 52 : len > 44 ? 62 : len > 24 ? 74 : 88) + 'px';
+        return document.fonts.ready.then(function () {
+          return true;
+        });
+      };
+    </script>
+  </body>
+</html>
