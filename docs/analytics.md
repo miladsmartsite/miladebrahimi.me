@@ -15,7 +15,7 @@ measurement model exists to answer five real questions:
 |---|---|
 | **Visibility** | How do people find the site? (referrer / source data — built into the analytics platform's own dashboard, not custom code) |
 | **Engagement** | Do visitors actually explore beyond the homepage? (pageviews per session, entry/exit pages — platform-native) |
-| **Content** | Which ideas attract attention? (pageviews by URL under `/contents/articles/*`, `/contents/books/*`, etc. — platform-native) |
+| **Content** | Which ideas attract attention? (pageviews by URL under `/ideas/*`, `/videos/`, `/books/`, in each language — platform-native) |
 | **Authority** | Do visitors consume deeper professional material? (`article_engagement` — the one custom signal this phase adds) |
 | **Conversion** | Do visitors take a meaningful next action? (`cta_click`, parameterized by the existing `data-cta` value) |
 
@@ -48,97 +48,68 @@ has no free hosted tier, which matters for a site with no revenue model
 attached. **Umami Cloud's free tier** gives the same privacy and
 performance profile at zero cost, so it's the one platform installed.
 
-## Environment configuration
+## Switching it on (one-time, Milad)
 
-One environment variable, and it is **not a secret** — a website id is
-meant to sit in public page source:
+1. Create a free account at <https://cloud.umami.is> and choose
+   **Add website**: name `miladebrahimi.me`, domain `miladebrahimi.me`.
+2. Open the website's settings and copy its **Website ID** (a UUID).
+3. Put the id in **one** of these places (it is public, not a secret):
+   - `ANALYTICS.umamiWebsiteId` in `src/lib/site.ts` (commit and deploy), or
+   - a GitHub repository **variable** `PUBLIC_UMAMI_WEBSITE_ID`
+     (Settings → Secrets and variables → Actions → Variables). The deploy
+     workflow passes it to the build; when set it overrides `site.ts`.
+4. Deploy. The next build adds the tracker to every page in all three
+   languages and switches the privacy page (en/fa/ar) to its Umami
+   paragraph automatically.
 
-```
-PUBLIC_UMAMI_WEBSITE_ID=your-umami-website-id
-```
-
-See `.env.example`. Copy it to `.env` locally and leave the value blank
-(or omit `.env` entirely) to develop with analytics fully off — no
-script is requested, no listener is attached, nothing renders.
-`npm run build` succeeds identically with or without it set; this is
-enforced by `Analytics.astro` rendering nothing at all when the variable
-is unset, not by a runtime try/catch.
-
-In production (GitHub Actions → Hostinger), set
-`PUBLIC_UMAMI_WEBSITE_ID` as a repository/environment secret so the
-build step picks it up — the value itself is public once shipped, but
-keeping it out of the repo still avoids hard-coding an environment-
-specific id into source.
+While no id is set, nothing ships: no script, no listener, no request, and
+the privacy page says the site runs no visitor analytics. Local builds and
+previews are never counted either way: the tracker carries
+`data-domains="miladebrahimi.me"`, so Umami ignores any other host.
 
 ## Implementation
 
-- **`src/components/Analytics.astro`** — the entire integration. Renders
-  two `<script>` tags, both conditional on `PUBLIC_UMAMI_WEBSITE_ID`
-  being set:
-  1. Umami's own tracker script (`defer`, ~2KB, auto-tracks pageviews).
-  2. A ~6-line delegated click listener that reads the **existing**
-     `data-cta` attribute (introduced in Phase 10) and calls
-     `umami.track('cta_click', { cta, path })`. This reuses the current
-     CTA metadata instead of adding a parallel `data-umami-event`
-     attribute to every button and link sitewide (Phase 11 §4).
-- **`BaseLayout.astro`** — renders `<Analytics />` once, in `<head>`, so
-  every page gets it automatically with no per-page wiring.
-- **`src/pages/contents/articles/[slug].astro`** — the one
-  content-specific addition: a single `IntersectionObserver` watching the
-  element right after the article's full body, tags, and related-content
-  links (`#article-engagement-marker`, the author-block wrapper). When it
-  scrolls into view, it fires `article_engagement` once and disconnects.
-  No scroll-position tracking, no percentage-scrolled math, no repeated
-  events — one boolean signal: "this visitor reached the end of the
-  piece." This script only renders when analytics is configured.
-- **`src/env.d.ts`** — types `import.meta.env.PUBLIC_UMAMI_WEBSITE_ID`
-  and the optional `window.umami` global so both script blocks type-check
-  under `astro check` without `any`.
+- **`src/lib/site.ts`** — `ANALYTICS` (website id + domain) and
+  `umamiWebsiteId()`, the single place every component asks whether
+  analytics is on.
+- **`src/components/Analytics.astro`** — rendered once in `<head>` by
+  `BaseLayout.astro`, so every page (English, `/fa/`, `/ar/`) gets it.
+  Two scripts, both only when an id is set:
+  1. Umami's tracker (`defer`, ~2KB, cookieless, auto-tracks pageviews).
+  2. One delegated click listener that reads the existing `data-cta`
+     attribute and calls `umami.track('cta_click', { cta, path })`.
+- **`src/components/pages/ArticlePage.astro`** — on article pages only,
+  one `IntersectionObserver` on `#article-engagement-marker` (the author
+  block after the body) fires `article_engagement` once when a reader
+  reaches the end, then disconnects. No scroll-percentage tracking.
+- **`src/env.d.ts`** — types `PUBLIC_UMAMI_WEBSITE_ID` and `window.umami`.
 
-No new dependency was added to `package.json` — the tracker is loaded
-from Umami's CDN via a plain `<script>` tag, the same pattern already
-used for fonts.
+No npm dependency: the tracker loads from Umami's CDN.
 
 ## Event taxonomy
 
-| Event | Trigger | Purpose | Parameters |
-|---|---|---|---|
-| `cta_click` | Any click on an element carrying `data-cta` (nav, hero, every homepage section, resume, contact, article share/related links, footer) | Which specific call to action a visitor actually took, across the whole Discover→Contact journey | `cta` (the existing `data-cta` value, e.g. `hero-primary-contact`), `path` (page it was clicked from) |
-| `article_engagement` | Visitor scrolls to the end of an article's body (author block comes into view) | A lightweight signal that a visitor actually read an article, not just opened the tab | `path` |
-| *(pageview)* | Automatic, every page load | Visibility, Engagement, and Content questions — segmented by URL in Umami's own dashboard, no custom code | *(platform-native: referrer, URL, country, device)* |
+| Event | Trigger | Parameters |
+|---|---|---|
+| *(pageview)* | Every page load (automatic) | platform-native: URL, referrer, country, device |
+| `cta_click` | Click on any element with `data-cta` | `cta` (the `data-cta` value), `path` |
+| `article_engagement` | Reader reaches the author block at the end of an article | `path` |
 
-Explicitly **not implemented**, and why:
-- `hero_cta_click` / `expertise_cta_click` / `resume_cta_click` / etc. as
-  separate event *names* — collapsed into one `cta_click` event
-  parameterized by `cta`, so the taxonomy stays at two custom events
-  instead of a dozen near-duplicates (§3: "prefer a small, meaningful
-  event set").
-- `linkedin_click` / `email_click` as distinct events — already covered
-  by `cta_click` with `cta: "footer-linkedin"` / `"contact-email"` etc.
-- `article_open` / `project_open` / `expertise_open` — redundant with the
-  platform's own pageview-by-URL data (see Philosophy above).
-- Scroll-depth percentage tracking — explicitly excluded by §8; the
-  single end-of-article marker is the "reasonable reading-depth
-  threshold" called for instead.
+**Languages.** The `data-cta` values are the same on the English, Persian
+and Arabic version of a page (e.g. `home-hero-videos` everywhere); the
+language is in `path` (`/fa/…`, `/ar/…`, or neither for English). So in
+Umami: filter pages by `/fa/` or `/ar/` to see each language, and break a
+`cta_click` down by `path` to compare languages for the same button.
 
-## CTA taxonomy
+**CTA naming.** Lowercase kebab-case, `{context}-{action}`, for example
+`home-hero-worksheet`, `home-hero-videos`, `coaching-apply`,
+`coaching-workshop`, `contact-email`, `wheel-download`, `wheel-mecoach`,
+`mecoach-launch-home`, `article-worksheet`, `article-share-linkedin`,
+`header-worksheet`, `footer-youtube`. A new button only needs a
+`data-cta` attribute; `cta_click` picks it up with no other work.
 
-All CTAs already follow one convention from Phase 10, unchanged in this
-phase: lowercase, kebab-case, `{context}-{action}`. No renaming was
-needed — the existing set was audited and found consistent:
-
-`hero-primary-contact`, `hero-secondary-work`, `five-areas-explore-expertise`,
-`selected-work-view-all`, `proof-view-resume`, `contents-explore`,
-`books-view-all`, `final-cta-contact`, `final-cta-resume`, `nav-contact`,
-`footer-email`, `footer-linkedin`, `contact-email`, `contact-linkedin`,
-`resume-download-cv`, `resume-contact`, `author-block-resume`,
-`article-share-linkedin`, `article-share-copy`,
-`project-related-expertise`, `project-read-writing`,
-`article-related-expertise`, `article-related-work`,
-`expertise-see-work`, `expertise-resume`.
-
-Any future CTA should follow the same `{context}-{action}` shape and
-needs no separate tracking work — `cta_click` picks it up automatically.
+Deliberately not built: separate event names per button (one `cta_click`
+with a `cta` value instead), `article_open`-style events (a pageview
+already says that), and scroll-depth percentages.
 
 ## Privacy
 
@@ -165,23 +136,19 @@ needs no separate tracking work — `cta_click` picks it up automatically.
 
 ## How to verify
 
-1. Set `PUBLIC_UMAMI_WEBSITE_ID` in `.env` (or the deployment
-   environment) to a real Umami website id.
-2. `npm run build && npm run preview`, open the site, and check the
-   Network tab for a request to `cloud.umami.is/script.js` and a
-   `send` beacon.
-3. Click any CTA and confirm an `Event` (via `umami.track`) shows a
-   `cta_click` entry with the correct `cta` value in Umami's own
-   real-time dashboard.
-4. Open any published article, scroll to the author block, and confirm
-   one `article_engagement` event appears.
-5. Unset the variable, rebuild, and confirm no analytics request is made
-   at all and the build still succeeds.
+1. After the deploy that adds the id, open <https://miladebrahimi.me/>
+   and check the Network tab for `cloud.umami.is/script.js` and a `send`
+   request; the visit appears in Umami's **Realtime** view.
+2. Click a button (for example "Get the free Balance Wheel") and confirm a
+   `cta_click` event with the right `cta` value in Umami's **Events**.
+3. Open an article in any language, scroll to the author block, and
+   confirm one `article_engagement` event.
+4. Open `/privacy/` (and `/fa/privacy/`, `/ar/privacy/`): the visitor
+   statistics paragraph should now name Umami.
 
 ## Future measurement opportunities (not built now)
 
-- Once real articles are published (today all three are placeholders),
-  revisit whether `article_engagement`'s single threshold is still the
+- Once there are more articles and some traffic, revisit whether `article_engagement`'s single threshold is still the
   right signal, or whether a second checkpoint (e.g., reaching the TOC's
   last heading) adds real insight.
 - If a genuine services/booking offering is ever added, a real

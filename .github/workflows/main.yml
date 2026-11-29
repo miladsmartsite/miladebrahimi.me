@@ -71,8 +71,13 @@ jobs:
       - name: Test
         run: npm test
 
+      # The Umami website id can also be set as a repository variable
+      # (Settings → Secrets and variables → Actions → Variables); when set it
+      # overrides ANALYTICS.umamiWebsiteId in src/lib/site.ts. It is public.
       - name: Build Astro
         run: npm run build
+        env:
+          PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.PUBLIC_UMAMI_WEBSITE_ID }}
 
       # Last line of defence on the site's side: the build must never contain
       # a top-level entry with a protected platform's name, nor host config

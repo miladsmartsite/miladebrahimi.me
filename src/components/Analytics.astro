@@ -1,15 +1,17 @@
 ---
 /**
- * Umami — chosen for zero-cookie, no-personal-data tracking (Phase 11 §5;
- * full comparison in docs/analytics.md). Renders nothing at all when
- * PUBLIC_UMAMI_WEBSITE_ID isn't set, so local dev and a missing production
- * config both build and behave exactly as if this component didn't exist
- * (Phase 11 §6 — a missing config must never break the build).
+ * Umami — chosen for zero-cookie, no-personal-data tracking (full
+ * comparison in docs/analytics.md). Renders nothing at all while no website
+ * id is set (ANALYTICS in site.ts, or the PUBLIC_UMAMI_WEBSITE_ID build
+ * variable), so a missing config never breaks the build. data-domains
+ * keeps local previews and copies of the site out of the statistics.
  */
-const websiteId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID;
+import { ANALYTICS, umamiWebsiteId } from '@lib/site';
+
+const websiteId = umamiWebsiteId();
 ---
 
-{websiteId && <script is:inline defer src="https://cloud.umami.is/script.js" data-website-id={websiteId}></script>}
+{websiteId && <script is:inline defer src="https://cloud.umami.is/script.js" data-website-id={websiteId} data-domains={ANALYTICS.domain}></script>}
 {websiteId && (
   <script>
     // One delegated listener reuses the existing data-cta metadata (Phase

@@ -24,7 +24,7 @@ import IdeaRow from '@components/IdeaRow.astro';
 import Button from '@components/Button.astro';
 import SignupForm from '@components/SignupForm.astro';
 import { readingMinutes, readingTime } from '@lib/reading-time';
-import { SITE, PERSON_ID, TOPICS } from '@lib/site';
+import { SITE, PERSON_ID, TOPICS, umamiWebsiteId } from '@lib/site';
 import { ARTICLE_UI } from '../../i18n/articles';
 import { IDEAS_COPY } from '../../i18n/lists';
 import { digits, localize, type Lang } from '../../i18n/locales';
@@ -78,7 +78,7 @@ const related = others
   .map((x) => x.entry);
 
 // One "reached the end" signal, only when analytics is configured.
-const analyticsEnabled = Boolean(import.meta.env.PUBLIC_UMAMI_WEBSITE_ID);
+const analyticsEnabled = umamiWebsiteId() !== '';
 
 const articleUrl = (id: string) => localize(`/ideas/${id}/`, lang);
 const pageUrl = new URL(articleUrl(article.id), SITE.url).toString();
