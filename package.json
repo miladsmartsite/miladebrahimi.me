@@ -10,7 +10,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "node --experimental-strip-types --test \"tests/**/*.test.ts\""
+    "test": "node --experimental-strip-types --test \"tests/**/*.test.ts\"",
+    "check:dist": "node scripts/check-dist.mjs",
+    "copy:snapshot": "node --experimental-strip-types scripts/copy-snapshot.ts"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",

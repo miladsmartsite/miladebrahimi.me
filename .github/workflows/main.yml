@@ -79,6 +79,11 @@ jobs:
         env:
           PUBLIC_GA_MEASUREMENT_ID: ${{ vars.PUBLIC_GA_MEASUREMENT_ID }}
 
+      # Every Persian/Arabic page has its other-language and English
+      # counterparts, the right lang/dir, and hreflang links.
+      - name: Check the three languages line up
+        run: npm run check:dist
+
       # Last line of defence on the site's side: the build must never contain
       # a top-level entry with a protected platform's name, nor host config
       # files that could affect other platforms.
