@@ -1,0 +1,201 @@
+---
+/**
+ * "Find your core values" (roadmap 13), shared by /values/, /fa/values/ and
+ * /ar/values/: the book's four steps (pp. 39–42). Five people you admire →
+ * choose three → qualities you admire in each → your three core values.
+ * Answers stay on the device (localStorage); printing shows only the result
+ * card. Copy in src/i18n/tools.ts.
+ */
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHero from '@components/PageHero.astro';
+import { VALUES_COPY } from '../../i18n/tools';
+import { digits, localize, type Lang } from '../../i18n/locales';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = VALUES_COPY[lang];
+const n = (v: number | string) => digits(String(v), lang);
+const input = 'min-h-11 w-full border-2 border-line bg-paper px-3 text-base text-ink focus:border-ink';
+const stepHead = (k: number, title: string, hint: string) => ({ k: n(k), title, hint });
+const steps = [stepHead(1, t.people.title, t.people.hint), stepHead(2, t.choose.title, t.choose.hint), stepHead(3, t.qualities.title, t.qualities.hint), stepHead(4, t.core.title, t.core.hint)];
+---
+
+<BaseLayout title={t.title} description={t.description} lang={lang}>
+  <div class="no-print">
+    <PageHero kicker={t.kicker} title={t.heading} subtitle={t.intro} />
+  </div>
+
+  <div class="worksheet on-paper bg-paper text-ink">
+    <form id="values-form" class="no-print mx-auto max-w-[52rem] space-y-12 px-5 py-12 sm:px-8" data-repeated={t.core.repeated} data-lang={lang}>
+      <section>
+        <h2 class="flex items-baseline gap-3 font-display text-2xl font-extrabold"><span class="text-accent-ink">{steps[0].k}</span>{steps[0].title}</h2>
+        <p class="mt-1 text-meta">{steps[0].hint}</p>
+        <div class="mt-4 grid gap-2 sm:grid-cols-2">
+          {[0, 1, 2, 3, 4].map((i) => <input name={`p${i}`} maxlength="40" placeholder={t.people.placeholder.replace('{n}', n(i + 1))} class={input} />)}
+        </div>
+      </section>
+
+      <section>
+        <h2 class="flex items-baseline gap-3 font-display text-2xl font-extrabold"><span class="text-accent-ink">{steps[1].k}</span>{steps[1].title}</h2>
+        <p class="mt-1 text-meta">{steps[1].hint}</p>
+        <div class="mt-4 flex flex-wrap gap-2" id="choose">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <label class="cursor-pointer" data-person={i}>
+              <input type="checkbox" name={`c${i}`} class="peer sr-only" />
+              <span class="flex min-h-11 items-center border-2 border-line px-4 font-semibold peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-disabled:opacity-40 peer-focus-visible:outline-2" data-name></span>
+            </label>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2 class="flex items-baseline gap-3 font-display text-2xl font-extrabold"><span class="text-accent-ink">{steps[2].k}</span>{steps[2].title}</h2>
+        <p class="mt-1 text-meta">{steps[2].hint}</p>
+        <div class="mt-4 space-y-6">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <div data-qualities={i} hidden>
+              <p class="font-display text-lg font-extrabold" data-name></p>
+              <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-5">
+                {Array.from({ length: 10 }, (_, k) => <input name={`q${i}_${k}`} maxlength="30" placeholder={t.qualities.placeholder.replace('{n}', n(k + 1))} class={input} />)}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2 class="flex items-baseline gap-3 font-display text-2xl font-extrabold"><span class="text-accent-ink">{steps[3].k}</span>{steps[3].title}</h2>
+        <p class="mt-1 text-meta">{steps[3].hint}</p>
+        <div class="mt-4 flex flex-wrap gap-2" id="chips"></div>
+      </section>
+    </form>
+
+    <section class="worksheet-page mx-auto max-w-[52rem] px-5 pb-14 sm:px-8">
+      <div class="border-2 border-ink bg-paper-dim p-6 sm:p-10">
+        <p class="label text-accent-ink">{t.result.title}</p>
+        <ol class="mt-4 grid gap-3 sm:grid-cols-3" id="result"></ol>
+        <p class="mt-4 text-meta" id="result-empty">{t.result.empty}</p>
+        <p class="mt-6 text-sm text-meta" id="result-from"></p>
+      </div>
+      <div class="no-print mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <button type="button" data-print data-cta="values-print" class="inline-flex min-h-12 items-center border-2 border-ink bg-ink px-6 text-[15px] font-semibold text-paper hover:border-accent-ink hover:bg-accent-ink">{t.print}</button>
+        <button type="button" id="values-reset" class="label min-h-11 border-2 border-line px-4 text-ink hover:border-ink">{t.reset}</button>
+        <p class="text-sm text-meta">{t.saved}</p>
+      </div>
+      <p class="no-print mt-8 text-lg">{t.next[0]}<a href={localize('/goals/', lang)} data-cta="values-next" class="font-semibold text-accent-ink underline underline-offset-4">{t.next[1]}</a></p>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('values-form') as HTMLFormElement;
+  const KEY = 'values-tool-v1';
+  const LANG = form.dataset.lang ?? 'en';
+  const DIGITS = LANG === 'fa' ? '۰۱۲۳۴۵۶۷۸۹' : LANG === 'ar' ? '٠١٢٣٤٥٦٧٨٩' : '';
+  const num = (v: number) => (DIGITS ? String(v).replace(/[0-9]/g, (d) => DIGITS[Number(d)]) : String(v));
+  const el = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+  const PEOPLE = [0, 1, 2, 3, 4];
+  let picked: string[] = [];
+
+  function load() {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+      if (!s) return;
+      for (const [k, v] of Object.entries(s.fields ?? {})) {
+        const f = el(k);
+        if (f) f.type === 'checkbox' ? (f.checked = Boolean(v)) : (f.value = String(v));
+      }
+      picked = Array.isArray(s.picked) ? s.picked.slice(0, 3) : [];
+    } catch {
+      /* nothing saved */
+    }
+  }
+  function save() {
+    const fields: Record<string, string | boolean> = {};
+    for (const f of Array.from(form.elements) as HTMLInputElement[]) if (f.name) fields[f.name] = f.type === 'checkbox' ? f.checked : f.value;
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ fields, picked }));
+    } catch {
+      /* storage blocked */
+    }
+  }
+
+  const key = (q: string) => q.trim().toLocaleLowerCase();
+
+  function update() {
+    const names = PEOPLE.map((i) => el(`p${i}`).value.trim());
+    // Step 2: only named people can be chosen, at most three.
+    const chosen = PEOPLE.filter((i) => el(`c${i}`).checked && names[i]);
+    PEOPLE.forEach((i) => {
+      const box = el(`c${i}`);
+      if (!names[i]) box.checked = false;
+      box.disabled = !names[i] || (!box.checked && chosen.length >= 3);
+      document.querySelector(`[data-person="${i}"] [data-name]`)!.textContent = names[i] || '—';
+      const block = document.querySelector<HTMLElement>(`[data-qualities="${i}"]`)!;
+      block.hidden = !chosen.includes(i);
+      block.querySelector('[data-name]')!.textContent = names[i];
+    });
+    // Step 4: every quality of the chosen people, repeats counted.
+    const counts = new Map<string, { label: string; count: number }>();
+    for (const i of chosen) {
+      for (let k = 0; k < 10; k++) {
+        const q = el(`q${i}_${k}`).value.trim();
+        if (!q) continue;
+        const c = counts.get(key(q));
+        c ? c.count++ : counts.set(key(q), { label: q, count: 1 });
+      }
+    }
+    picked = picked.filter((p) => counts.has(p));
+    const chips = document.getElementById('chips')!;
+    chips.replaceChildren(
+      ...[...counts.entries()]
+        .sort((a, b) => b[1].count - a[1].count)
+        .map(([k, { label, count }]) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          const on = picked.includes(k);
+          b.className = `min-h-11 border-2 px-4 font-semibold ${on ? 'border-ink bg-ink text-paper' : 'border-line'}`;
+          b.setAttribute('aria-pressed', String(on));
+          b.textContent = label;
+          if (count > 1) {
+            const s = document.createElement('span');
+            s.className = `ms-2 text-sm ${on ? 'text-accent' : 'text-accent-ink'}`;
+            s.textContent = (form.dataset.repeated ?? '×{n}').replace('{n}', num(count));
+            b.append(s);
+          }
+          b.addEventListener('click', () => {
+            picked = picked.includes(k) ? picked.filter((p) => p !== k) : picked.length < 3 ? [...picked, k] : picked;
+            update();
+          });
+          return b;
+        }),
+    );
+    // Result card.
+    const result = document.getElementById('result')!;
+    result.replaceChildren(
+      ...picked.map((k, i) => {
+        const li = document.createElement('li');
+        li.className = 'border-t-4 border-accent-ink pt-3 font-display text-2xl font-extrabold';
+        li.textContent = `${num(i + 1)}. ${counts.get(k)!.label}`;
+        return li;
+      }),
+    );
+    document.getElementById('result-empty')!.hidden = picked.length === 3;
+    document.getElementById('result-from')!.textContent = chosen.map((i) => names[i]).join(' · ');
+    save();
+  }
+
+  load();
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  document.getElementById('values-reset')!.addEventListener('click', () => {
+    form.reset();
+    picked = [];
+    update();
+  });
+  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+  update();
+</script>

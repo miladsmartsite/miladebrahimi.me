@@ -1,0 +1,173 @@
+---
+/**
+ * "Decide what you want" (roadmap 14), shared by /goals/, /fa/goals/ and
+ * /ar/goals/: the book's pain-and-pleasure columns (pp. 75–78). Write what
+ * you don't want, flip each into what you want instead, cross the pain out,
+ * and send one to the 40-day plan (it becomes the plan's goal). Answers stay
+ * on the device; printing shows only the two columns. Copy in
+ * src/i18n/tools.ts.
+ */
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHero from '@components/PageHero.astro';
+import { GOALS_COPY } from '../../i18n/tools';
+import { localize, type Lang } from '../../i18n/locales';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = GOALS_COPY[lang];
+const ROWS = 6;
+const input = 'min-h-12 w-full border-0 border-b-2 border-line bg-transparent px-1 text-lg text-ink focus:border-ink';
+---
+
+<BaseLayout title={t.title} description={t.description} lang={lang}>
+  <div class="no-print">
+    <PageHero kicker={t.kicker} title={t.heading} subtitle={t.intro} />
+  </div>
+
+  <div class="worksheet on-paper bg-paper text-ink">
+    <section class="worksheet-page mx-auto max-w-[56rem] px-5 py-12 sm:px-8">
+      <form id="goals-form" data-planner={localize('/forty-days/', lang)}>
+        <div class="grid grid-cols-[1fr_2rem_1fr] gap-x-3 sm:gap-x-6">
+          <p class="label border-b-4 border-ink pb-3 text-meta">{t.pain}</p>
+          <span></span>
+          <p class="label border-b-4 border-accent-ink pb-3 text-accent-ink">{t.pleasure}</p>
+          {Array.from({ length: ROWS }, (_, i) => (
+            <>
+              <input name={`pain${i}`} maxlength="80" placeholder={i === 0 ? t.painHint : ''} class:list={[input, 'pain']} data-row={i} hidden={i > 2} />
+              <span class="flip-rtl self-center text-center text-xl text-accent-ink" data-row={i} hidden={i > 2} aria-hidden="true">→</span>
+              <input name={`pleasure${i}`} maxlength="80" placeholder={i === 0 ? t.pleasureHint : ''} class:list={[input, 'font-display font-bold']} data-row={i} hidden={i > 2} />
+            </>
+          ))}
+        </div>
+        <div class="no-print mt-6 flex flex-wrap gap-3">
+          <button type="button" id="add-row" class="label min-h-11 border-2 border-line px-4 text-ink hover:border-ink">{t.add}</button>
+          <button type="button" id="cross" aria-pressed="false" data-cta="goals-cross" class="label min-h-11 border-2 border-ink px-4 text-ink hover:border-accent-ink">{t.cross}</button>
+        </div>
+        <p id="crossed-note" class="mt-6 max-w-2xl text-lg font-semibold" hidden>{t.crossed}</p>
+
+        <fieldset class="no-print mt-10 border-t-2 border-ink pt-6" id="pick" hidden>
+          <legend class="font-display text-xl font-extrabold">{t.pick}</legend>
+          <div class="mt-3 flex flex-col gap-2" id="pick-list"></div>
+          <button type="button" id="use" data-cta="goals-to-planner" class="mt-4 inline-flex min-h-12 items-center gap-2.5 border-2 border-accent bg-accent px-6 text-[15px] font-semibold text-ink hover:bg-paper" disabled>{t.use} <span class="flip-rtl" aria-hidden="true">→</span></button>
+        </fieldset>
+      </form>
+      <p class="mt-8 hidden text-sm text-meta print:block">{t.footer}</p>
+      <div class="no-print mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <button type="button" data-print data-cta="goals-print" class="inline-flex min-h-12 items-center border-2 border-ink bg-ink px-6 text-[15px] font-semibold text-paper hover:border-accent-ink hover:bg-accent-ink">{t.print}</button>
+        <button type="button" id="goals-reset" class="label min-h-11 border-2 border-line px-4 text-ink hover:border-ink">{t.reset}</button>
+        <p class="text-sm text-meta">{t.saved}</p>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .pain.crossed {
+    text-decoration: line-through;
+    text-decoration-color: var(--color-accent-ink);
+    text-decoration-thickness: 2px;
+    color: var(--color-meta);
+  }
+</style>
+
+<script>
+  const form = document.getElementById('goals-form') as HTMLFormElement;
+  const KEY = 'goals-tool-v1';
+  const PLAN_KEY = 'forty-day-plan-v1';
+  const ROWS = 6;
+  const el = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+  let shown = 3;
+  let crossed = false;
+  let chosen = -1;
+
+  function save() {
+    const rows = Array.from({ length: ROWS }, (_, i) => [el(`pain${i}`).value, el(`pleasure${i}`).value]);
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ rows, shown, crossed, chosen }));
+    } catch {
+      /* storage blocked */
+    }
+  }
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+    if (s) {
+      (s.rows ?? []).forEach(([a, b]: [string, string], i: number) => {
+        if (i < ROWS) {
+          el(`pain${i}`).value = a ?? '';
+          el(`pleasure${i}`).value = b ?? '';
+        }
+      });
+      shown = Math.min(ROWS, Math.max(3, Number(s.shown) || 3));
+      crossed = Boolean(s.crossed);
+      chosen = Number.isInteger(s.chosen) ? s.chosen : -1;
+    }
+  } catch {
+    /* nothing saved */
+  }
+
+  function update() {
+    form.querySelectorAll<HTMLElement>('[data-row]').forEach((x) => (x.hidden = Number(x.dataset.row) >= shown));
+    document.getElementById('add-row')!.hidden = shown >= ROWS;
+    form.querySelectorAll('.pain').forEach((x) => x.classList.toggle('crossed', crossed));
+    const cross = document.getElementById('cross')!;
+    cross.setAttribute('aria-pressed', String(crossed));
+    cross.classList.toggle('bg-ink', crossed);
+    cross.classList.toggle('text-paper', crossed);
+    document.getElementById('crossed-note')!.hidden = !crossed;
+    // Pick one pleasure to become the 40-day goal.
+    const options = Array.from({ length: shown }, (_, i) => [i, el(`pleasure${i}`).value.trim()] as const).filter(([, v]) => v);
+    if (!options.some(([i]) => i === chosen)) chosen = -1;
+    document.getElementById('pick')!.hidden = options.length === 0;
+    document.getElementById('pick-list')!.replaceChildren(
+      ...options.map(([i, v]) => {
+        const label = document.createElement('label');
+        label.className = 'flex min-h-11 cursor-pointer items-center gap-3 text-lg';
+        const r = document.createElement('input');
+        r.type = 'radio';
+        r.name = 'chosen';
+        r.checked = i === chosen;
+        r.className = 'size-5 accent-[var(--color-accent-ink)]';
+        r.addEventListener('change', () => {
+          chosen = i;
+          update();
+        });
+        label.append(r, v);
+        return label;
+      }),
+    );
+    (document.getElementById('use') as HTMLButtonElement).disabled = chosen < 0;
+    save();
+  }
+
+  form.addEventListener('input', update);
+  document.getElementById('add-row')!.addEventListener('click', () => {
+    shown = Math.min(ROWS, shown + 1);
+    update();
+  });
+  document.getElementById('cross')!.addEventListener('click', () => {
+    crossed = !crossed;
+    update();
+  });
+  document.getElementById('use')!.addEventListener('click', () => {
+    if (chosen < 0) return;
+    try {
+      const plan = JSON.parse(localStorage.getItem(PLAN_KEY) ?? '{}') ?? {};
+      localStorage.setItem(PLAN_KEY, JSON.stringify({ ...plan, goal: el(`pleasure${chosen}`).value.trim() }));
+    } catch {
+      /* storage blocked: the plan page still opens */
+    }
+    location.href = form.dataset.planner!;
+  });
+  document.getElementById('goals-reset')!.addEventListener('click', () => {
+    form.reset();
+    shown = 3;
+    crossed = false;
+    chosen = -1;
+    update();
+  });
+  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+  update();
+</script>

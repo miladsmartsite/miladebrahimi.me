@@ -33,6 +33,7 @@ const inputClass = 'mt-2 min-h-12 w-full border-2 border-ink bg-paper px-3 text-
         <label class="block sm:col-span-2">
           <span class="label text-accent-ink">{t.fields.goal}</span>
           <input name="goal" maxlength="80" placeholder={t.fields.goalHint} class={inputClass} />
+          <span class="mt-2 block text-sm text-meta">{t.noGoal[0]}<a href={localize('/goals/', lang)} data-cta="planner-goals" class="font-semibold text-accent-ink underline underline-offset-4">{t.noGoal[1]}</a></span>
         </label>
         <label class="block sm:col-span-2">
           <span class="label text-accent-ink">{t.fields.micro}</span>

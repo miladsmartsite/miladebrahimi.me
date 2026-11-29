@@ -16,6 +16,8 @@ type Planner = {
   fields: { goal: string; goalHint: string; micro: string; microHint: string; days: string; start: string; symbol: string };
   print: string;
   saved: string;
+  /** Link to the pain-and-pleasure tool (roadmap 14). */
+  noGoal: [string, string];
   calendar: { title: string; goal: string; micro: string; legend: string; planned: string; empty: string };
   daily: {
     title: string;
@@ -55,6 +57,7 @@ export const PLANNER_COPY: Record<Lang, Planner> = {
     },
     print: 'Print or save as PDF',
     saved: 'Your plan stays on this device.',
+    noGoal: ['No goal yet? ', 'Decide what you want first'],
     calendar: {
       title: 'My forty days',
       goal: 'Goal',
@@ -104,6 +107,7 @@ export const PLANNER_COPY: Record<Lang, Planner> = {
     },
     print: 'چاپ یا ذخیره به‌صورت PDF',
     saved: 'برنامه‌ات روی همین دستگاه می‌ماند.',
+    noGoal: ['هنوز هدفی نداری؟ ', 'اول تصمیم بگیر چه می‌خواهی'],
     calendar: {
       title: 'چهل روز من',
       goal: 'هدف',
@@ -153,6 +157,7 @@ export const PLANNER_COPY: Record<Lang, Planner> = {
     },
     print: 'اطبع أو احفظ PDF',
     saved: 'تبقى خطتك على هذا الجهاز.',
+    noGoal: ['ليس لديك هدف بعد؟ ', 'قرّر أولًا ماذا تريد'],
     calendar: {
       title: 'أيامي الأربعون',
       goal: 'الهدف',
