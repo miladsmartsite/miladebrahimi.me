@@ -14,6 +14,8 @@ type UI = {
   skip: string;
   homeLabel: string;
   langSwitch: string;
+  mainNav: string;
+  portraitAlt: string;
   englishOnly: string;
   footer: {
     blurb: string;
@@ -41,6 +43,8 @@ export const UI: Record<Lang, UI> = {
     skip: 'Skip to content',
     homeLabel: 'Milad Ebrahimi, home',
     langSwitch: 'Language',
+    mainNav: 'Main',
+    portraitAlt: 'Portrait of Milad Ebrahimi',
     englishOnly: 'in English',
     footer: {
       blurb: 'One practical idea a day from my books, on YouTube. Start with the free Balance Wheel worksheet.',
@@ -66,6 +70,8 @@ export const UI: Record<Lang, UI> = {
     skip: 'رفتن به محتوا',
     homeLabel: 'میلاد ابراهیمی، صفحه اصلی',
     langSwitch: 'زبان',
+    mainNav: 'منوی اصلی',
+    portraitAlt: 'تصویر میلاد ابراهیمی',
     englishOnly: 'به انگلیسی',
     footer: {
       blurb: 'هر روز یک ایدهٔ کاربردی از کتاب‌هایم، در یوتیوب. با ورک‌شیت رایگان چرخ تعادل شروع کن.',
@@ -91,6 +97,8 @@ export const UI: Record<Lang, UI> = {
     skip: 'انتقل إلى المحتوى',
     homeLabel: 'ميلاد إبراهيمي، الصفحة الرئيسية',
     langSwitch: 'اللغة',
+    mainNav: 'القائمة الرئيسية',
+    portraitAlt: 'صورة ميلاد إبراهيمي',
     englishOnly: 'بالإنجليزية',
     footer: {
       blurb: 'فكرة عملية واحدة كل يوم من كتبي على يوتيوب. ابدأ بورقة عمل عجلة التوازن المجانية.',

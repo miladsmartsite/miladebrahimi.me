@@ -15,7 +15,7 @@ export const LANGS: Record<Lang, { dir: 'ltr' | 'rtl'; label: string; short: str
 export const LANG_ORDER: Lang[] = ['en', 'fa', 'ar'];
 
 /** English paths that have fa and ar versions. Add a path here when its pages ship. */
-export const TRANSLATED = ['/', '/about/resume/'] as const;
+export const TRANSLATED = ['/', '/about/', '/about/resume/', '/coaching/', '/books/', '/contact/', '/newsletter/', '/privacy/'] as const;
 
 export function isTranslated(path: string): boolean {
   return (TRANSLATED as readonly string[]).includes(normalize(path));
@@ -29,7 +29,14 @@ function normalize(path: string): string {
 /** The URL of `path` (an English path) in `lang`, or the English URL if that page isn't translated. */
 export function localize(path: string, lang: Lang): string {
   if (lang === 'en' || !isTranslated(path)) return path;
-  return `${LANGS[lang].prefix}${normalize(path)}`;
+  const at = path.search(/[?#]/);
+  return `${LANGS[lang].prefix}${normalize(path)}${at >= 0 ? path.slice(at) : ''}`;
+}
+
+/** The language of a URL: /fa/… is Persian, /ar/… Arabic, everything else English. */
+export function langOf(pathname: string): Lang {
+  const m = pathname.match(/^\/(fa|ar)(\/|$)/);
+  return m ? (m[1] as Lang) : 'en';
 }
 
 /** The English path behind a URL in any language. */

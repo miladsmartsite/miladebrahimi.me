@@ -5,6 +5,8 @@
  */
 import Monogram from '@components/Monogram.astro';
 import { SITE } from '@lib/site';
+import { HOME_COPY } from '../i18n/home';
+import { langOf } from '../i18n/locales';
 
 interface Props {
   size?: 'default' | 'large';
@@ -21,7 +23,7 @@ const nameColor = tone === 'ivory' ? 'text-paper' : 'text-ink';
   <span class="inline-flex flex-col">
     <span class={`font-display text-3xl leading-none font-extrabold tracking-[-0.045em] sm:text-4xl ${nameColor}`}>{SITE.name}</span>
     <span class={`mt-4 block h-1 w-20 ${tone === 'ivory' ? 'bg-accent' : 'bg-accent-ink'}`}></span>
-    <span class={`label mt-4 ${tone === 'ivory' ? 'text-on-dark-muted' : 'text-meta'}`}>Time Engineering · Self-Coaching · Balance</span>
+    <span class={`label mt-4 ${tone === 'ivory' ? 'text-on-dark-muted' : 'text-meta'}`}>{HOME_COPY[langOf(Astro.url.pathname)].kicker}</span>
   </span>
 ) : (
   <span class="inline-flex items-center gap-3">

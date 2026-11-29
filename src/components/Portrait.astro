@@ -8,6 +8,8 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { UI } from '../i18n/ui';
+import { langOf } from '../i18n/locales';
 
 interface Props {
   src?: string;
@@ -20,7 +22,7 @@ interface Props {
 
 const {
   src = '/images/profile/milad-portrait.jpg',
-  alt = 'Portrait of Milad Ebrahimi',
+  alt = UI[langOf(Astro.url.pathname)].portraitAlt,
   aspect = '4:5',
   focus = 'center 15%',
   class: className = '',

@@ -1,0 +1,84 @@
+---
+/**
+ * /about, shared by /about/ (English), /fa/about/ and /ar/about/: who Milad
+ * is, in the brand's voice. Copy in src/i18n/about.ts (facts only from ME
+ * Studio books/bio-facts.md ✅ and the channel About text Milad approved,
+ * 22 Nov 2026). The full professional record lives one level down, at
+ * /about/resume and /about/work.
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHero from '@components/PageHero.astro';
+import Section from '@components/Section.astro';
+import Portrait from '@components/Portrait.astro';
+import Timeline from '@components/Timeline.astro';
+import Button from '@components/Button.astro';
+import { SITE, PILLARS } from '@lib/site';
+import { ABOUT_COPY } from '../../i18n/about';
+import { HOME_COPY } from '../../i18n/home';
+import { UI } from '../../i18n/ui';
+import { digits, isTranslated, localize, type Lang } from '../../i18n/locales';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = ABOUT_COPY[lang];
+const en = lang === 'en';
+const pillars = en ? PILLARS : HOME_COPY[lang].pillars.items;
+// A button to a page that is still English-only says so on a Persian/Arabic page.
+const label = (text: string, href: string) => (en || isTranslated(href) ? text : `${text} (${UI[lang].englishOnly})`);
+
+const experience = (await getCollection('experience', ({ data }) => !data.draft)).sort((a, b) => b.data.startDate.valueOf() - a.data.startDate.valueOf());
+---
+
+<BaseLayout title={t.title} description={t.description} lang={lang}>
+  <PageHero kicker={t.kicker} title={t.heading} />
+
+  <Section tone="paper" width="wide">
+    <div class="grid gap-12 md:grid-cols-12 lg:gap-16">
+      <div class="md:col-span-4">
+        <Portrait class="max-w-80" />
+      </div>
+      <div class="md:col-span-8 lg:col-span-7">
+        <div class="max-w-(--container-prose) space-y-6 text-lg leading-relaxed text-body">
+          <p class="font-display text-2xl leading-snug font-bold tracking-[-0.02em] text-ink">
+            {t.lead}
+          </p>
+          {t.paragraphs.map((p) => <p>{p}</p>)}
+        </div>
+
+        <dl class="mt-12 max-w-(--container-prose) border-t-2 border-ink">
+          {t.facts.map(([term, value]) => (
+            <div class="grid gap-1 border-b border-line py-4 sm:grid-cols-[9rem_1fr] sm:gap-6">
+              <dt class="label pt-1 text-accent-ink">{term}</dt>
+              <dd class="text-ink">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  </Section>
+
+  <Section tone="dark" kicker={t.pillars.kicker} heading={t.pillars.heading} width="wide">
+    <div class="grid border-t border-on-dark-line md:grid-cols-3">
+      {pillars.map((pillar, i) => (
+        <div class:list={['py-8 md:pe-8', i > 0 ? 'border-t border-on-dark-line md:border-t-0 md:border-s md:ps-8' : '']}>
+          <p class="font-display text-sm font-extrabold text-accent">{digits(`0${i + 1}`, lang)}</p>
+          <p class="mt-4 font-display text-2xl font-extrabold tracking-[-0.03em]">{pillar.title}</p>
+          <p class="mt-2 text-on-dark-muted">{pillar.line}</p>
+        </div>
+      ))}
+    </div>
+  </Section>
+
+  <Section tone="paper" kicker={t.career.kicker} heading={t.career.heading} width="wide">
+    <Timeline items={experience} lang={lang} />
+    <div class="mt-10 flex flex-wrap gap-3">
+      <Button href={localize('/about/resume/', lang)} variant="dark" arrow data-cta="about-resume">{t.buttons.resume}</Button>
+      <Button href={localize('/about/work/', lang)} variant="ghost" arrow data-cta="about-work">{label(t.buttons.work, '/about/work/')}</Button>
+      <Button href={SITE.cvUrl} variant="ghost" external arrow data-cta="about-cv">{t.buttons.cv}</Button>
+    </div>
+  </Section>
+</BaseLayout>

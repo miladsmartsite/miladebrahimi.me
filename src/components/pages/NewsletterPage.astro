@@ -1,0 +1,48 @@
+---
+/**
+ * /newsletter, shared by English, /fa/ and /ar/: what the weekly email is,
+ * and the signup. Until an email service is connected (NEWSLETTER.action),
+ * the page says plainly that the email is starting soon and offers the
+ * worksheet instead. Copy in src/i18n/small-pages.ts.
+ */
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHero from '@components/PageHero.astro';
+import Section from '@components/Section.astro';
+import Button from '@components/Button.astro';
+import SignupForm from '@components/SignupForm.astro';
+import { NEWSLETTER } from '@lib/site';
+import { NEWSLETTER_COPY } from '../../i18n/small-pages';
+import { digits, type Lang } from '../../i18n/locales';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = NEWSLETTER_COPY[lang];
+const connected = NEWSLETTER.action.length > 0;
+---
+
+<BaseLayout title={t.title} description={`${t.name}: ${t.promise}`} lang={lang}>
+  <PageHero kicker={t.kicker} title={t.heading} subtitle={t.promise}>
+    <div class="mt-10 max-w-xl">
+      <SignupForm source="newsletter" cta={t.cta} lang={lang}>
+        <p class="mb-5 text-on-dark-muted">{t.soon}</p>
+        <Button href="/start/" arrow data-cta="newsletter-worksheet">{t.worksheet}</Button>
+      </SignupForm>
+    </div>
+  </PageHero>
+
+  <Section tone="paper" kicker={t.inside.kicker} heading={t.inside.heading}>
+    <ol class="grid border-t-2 border-ink md:grid-cols-3">
+      {t.inside.items.map((item, i) => (
+        <li class:list={['py-8 md:pe-8', i > 0 ? 'border-t border-line md:border-t-0 md:border-s md:ps-8' : '']}>
+          <p class="font-display text-sm font-extrabold text-accent-ink">{digits(`0${i + 1}`, lang)}</p>
+          <p class="mt-4 font-display text-2xl font-extrabold tracking-[-0.03em]">{item.title}</p>
+          <p class="mt-2 text-body">{item.line}</p>
+        </li>
+      ))}
+    </ol>
+    {connected && <p class="mt-8 text-sm text-meta">{t.noSpam}</p>}
+  </Section>
+</BaseLayout>

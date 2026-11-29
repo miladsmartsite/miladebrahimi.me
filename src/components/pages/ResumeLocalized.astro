@@ -14,7 +14,7 @@ import Portrait from '@components/Portrait.astro';
 import Button from '@components/Button.astro';
 import { SITE, RESULTS } from '@lib/site';
 import { RESUME_COPY } from '../../i18n/resume';
-import { digits } from '../../i18n/locales';
+import { digits, localize } from '../../i18n/locales';
 
 interface Props {
   lang: 'fa' | 'ar';
@@ -174,7 +174,7 @@ const range = (start: Date, end?: Date) => `${month(start)}${lang === 'fa' ? ' Ø
       <p class="max-w-md text-lg text-on-dark-muted">{t.cta.text}</p>
       <div class="flex flex-wrap gap-3">
         <Button href={SITE.cvUrl} external arrow data-cta="resume-download-cv">{t.cta.cv}</Button>
-        <Button href="/contact/" variant="secondary" data-cta="resume-contact">{t.cta.contact}</Button>
+        <Button href={localize('/contact/', lang)} variant="secondary" data-cta="resume-contact">{t.cta.contact}</Button>
       </div>
     </div>
   </Section>

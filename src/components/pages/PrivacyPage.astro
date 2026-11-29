@@ -1,0 +1,54 @@
+---
+/**
+ * /privacy, shared by English, /fa/ and /ar/: the privacy note in plain
+ * language. It describes what this site actually does today; update the
+ * copy in src/i18n/small-pages.ts (all three languages) whenever an email
+ * service or analytics is switched on.
+ */
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHero from '@components/PageHero.astro';
+import Section from '@components/Section.astro';
+import { SITE, NEWSLETTER } from '@lib/site';
+import { PRIVACY_COPY } from '../../i18n/small-pages';
+import type { Lang } from '../../i18n/locales';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = PRIVACY_COPY[lang];
+const en = lang === 'en';
+const umami = Boolean(import.meta.env.PUBLIC_UMAMI_WEBSITE_ID);
+const email = NEWSLETTER.action.length > 0;
+const iso = en ? {} : { dir: 'ltr', class: 'ltr inline-block' };
+---
+
+<BaseLayout title={t.title} description={t.description} lang={lang}>
+  <PageHero kicker={t.kicker} title={t.heading} />
+
+  <Section tone="paper">
+    <div class="prose">
+      <h2>{t.short[0]}</h2>
+      <p>{t.short[1]}</p>
+
+      <h2>{t.email.heading}</h2>
+      <p>{email ? t.email.on.join(' ') : t.email.off}</p>
+
+      <h2>{t.stats.heading}</h2>
+      <p>{umami ? t.stats.on.join(' ') : t.stats.off}</p>
+
+      <h2>{t.youtube[0]}</h2>
+      <p>{t.youtube[1].join(' ')}</p>
+
+      <h2>{t.hosting[0]}</h2>
+      <p>{t.hosting[1]}</p>
+
+      <h2>{t.coach.heading}</h2>
+      <p>{t.coach.before} <a href="/coach/" {...iso}>miladebrahimi.me/coach</a> {t.coach.after}</p>
+
+      <h2>{t.removal.heading}</h2>
+      <p>{t.removal.before} <a href={`mailto:${SITE.contactEmail}`} {...iso}>{SITE.contactEmail}</a> {t.removal.after}</p>
+    </div>
+  </Section>
+</BaseLayout>

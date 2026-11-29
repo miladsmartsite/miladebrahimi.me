@@ -1,0 +1,59 @@
+---
+/**
+ * /contact, shared by English, /fa/ and /ar/: a short invitation and the
+ * real channels. No form, because there is no backend to receive one.
+ * Copy in src/i18n/small-pages.ts.
+ */
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHero from '@components/PageHero.astro';
+import Section from '@components/Section.astro';
+import Button from '@components/Button.astro';
+import { SITE, YOUTUBE } from '@lib/site';
+import { CONTACT_COPY } from '../../i18n/small-pages';
+import { localize, type Lang } from '../../i18n/locales';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = CONTACT_COPY[lang];
+const en = lang === 'en';
+
+const channels = [
+  { label: t.labels.email, value: SITE.contactEmail, href: `mailto:${SITE.contactEmail}`, external: false },
+  { label: t.labels.linkedin, value: 'in/miladebrahimi-me', href: 'https://www.linkedin.com/in/miladebrahimi-me', external: true },
+  { label: t.labels.youtube, value: YOUTUBE.handle, href: YOUTUBE.url, external: true },
+];
+---
+
+<BaseLayout title={t.title} description={t.description} lang={lang}>
+  <PageHero kicker={t.kicker} title={t.heading} subtitle={t.subtitle} />
+
+  <Section tone="paper">
+    <p class="label text-accent-ink">{t.reasons}</p>
+    <ul class="mt-4 flex flex-wrap gap-2">
+      {t.topics.map((topic) => (
+        <li class="border border-line px-3 py-2 text-[15px] text-body">{topic}</li>
+      ))}
+    </ul>
+
+    <dl class="mt-12 grid border-t-2 border-ink sm:grid-cols-3">
+      {channels.map((c, i) => (
+        <div class:list={['py-6 sm:pe-6', i > 0 ? 'border-t border-line sm:border-t-0 sm:border-s sm:ps-6' : '']}>
+          <dt class="label text-accent-ink">{c.label}</dt>
+          <dd class="mt-2">
+            <a href={c.href} target={c.external ? '_blank' : undefined} rel={c.external ? 'noopener noreferrer' : undefined} class:list={['flex min-h-11 items-center text-lg break-all text-ink underline decoration-line decoration-2 underline-offset-4 hover:decoration-accent-ink', !en && 'ltr justify-end']}>
+              {c.value}
+            </a>
+          </dd>
+        </div>
+      ))}
+    </dl>
+
+    <div class="mt-12 flex flex-wrap gap-3">
+      <Button href={`mailto:${SITE.contactEmail}`} variant="dark" arrow data-cta="contact-email">{t.buttons.email}</Button>
+      <Button href={localize('/coaching/', lang)} variant="ghost" arrow data-cta="contact-coaching">{t.buttons.coaching}</Button>
+    </div>
+  </Section>
+</BaseLayout>

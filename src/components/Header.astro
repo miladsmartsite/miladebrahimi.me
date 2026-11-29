@@ -47,7 +47,7 @@ const home = localize('/', lang);
     </a>
 
     {!minimal && (
-      <nav aria-label="Main" class="hidden xl:block">
+      <nav aria-label={t.mainNav} class="hidden xl:block">
         <ul class="flex items-center gap-1">
           {items.map((item) => (
             <li>
@@ -106,7 +106,7 @@ const home = localize('/', lang);
 
   {!minimal && (
     <div id="menu-panel" hidden class="fixed inset-x-0 top-16 bottom-0 overflow-y-auto border-t border-on-dark-line bg-ink xl:hidden">
-      <nav aria-label="Main" class="mx-auto max-w-(--container-wide) px-5 pt-4 pb-8 sm:px-8">
+      <nav aria-label={t.mainNav} class="mx-auto max-w-(--container-wide) px-5 pt-4 pb-8 sm:px-8">
         <ul class="flex flex-col">
           {items.map((item) => (
             <li class="border-b border-on-dark-line">

@@ -6,6 +6,8 @@
  */
 import Button from '@components/Button.astro';
 import { NEWSLETTER } from '@lib/site';
+import { NEWSLETTER_COPY } from '../i18n/small-pages';
+import { localize, type Lang } from '../i18n/locales';
 
 interface Props {
   /** Button text. */
@@ -14,9 +16,18 @@ interface Props {
   source: string;
   tone?: 'dark' | 'paper';
   class?: string;
+  lang?: Lang;
 }
 
-const { cta = 'Send me the worksheet', source, tone = 'dark', class: className = '' } = Astro.props;
+const { cta: ctaProp, source, tone = 'dark', class: className = '', lang = 'en' } = Astro.props;
+// Form text in the page's language (the form only shows once an email service is connected).
+const FORM = {
+  en: { cta: 'Send me the worksheet', email: 'Your email', privacy: ['See the ', 'privacy note', '.'], worksheet: 'Get the free worksheet' },
+  fa: { cta: 'ورک‌شیت را برایم بفرست', email: 'ایمیل تو', privacy: ['', 'یادداشت حریم خصوصی', ' را ببین.'], worksheet: 'دریافت ورک‌شیت رایگان' },
+  ar: { cta: 'أرسل لي ورقة العمل', email: 'بريدك الإلكتروني', privacy: ['اطّلع على ', 'ملاحظة الخصوصية', '.'], worksheet: 'احصل على ورقة العمل المجانية' },
+}[lang];
+const cta = ctaProp ?? FORM.cta;
+const promise = lang === 'en' ? NEWSLETTER.promise : NEWSLETTER_COPY[lang].promise;
 const connected = NEWSLETTER.action.length > 0;
 const dark = tone === 'dark';
 const inputId = `email-${source}`;
@@ -24,7 +35,7 @@ const inputId = `email-${source}`;
 
 {connected ? (
   <form action={NEWSLETTER.action} method="post" class={className} data-cta={`signup-${source}`}>
-    <label for={inputId} class:list={['label mb-3 block', dark ? 'text-on-dark-muted' : 'text-meta']}>Your email</label>
+    <label for={inputId} class:list={['label mb-3 block', dark ? 'text-on-dark-muted' : 'text-meta']}>{FORM.email}</label>
     <div class:list={['flex flex-col gap-0 border-2 sm:flex-row', dark ? 'border-accent' : 'border-ink']}>
       <input
         id={inputId}
@@ -33,6 +44,7 @@ const inputId = `email-${source}`;
         required
         autocomplete="email"
         placeholder="you@example.com"
+        dir={lang === 'en' ? undefined : 'ltr'}
         class:list={['min-h-13 min-w-0 flex-1 px-4 text-base outline-none placeholder:opacity-60', dark ? 'bg-ink text-paper' : 'bg-paper text-ink']}
       />
       {Object.entries(NEWSLETTER.hiddenFields).map(([name, value]) => <input type="hidden" name={name} value={value} />)}
@@ -44,13 +56,13 @@ const inputId = `email-${source}`;
       </button>
     </div>
     <p class:list={['mt-3 text-sm', dark ? 'text-on-dark-muted' : 'text-meta']}>
-      {NEWSLETTER.promise} See the <a href="/privacy/" class="underline underline-offset-2">privacy note</a>.
+      {promise} {FORM.privacy[0]}<a href={localize('/privacy/', lang)} class="underline underline-offset-2">{FORM.privacy[1]}</a>{FORM.privacy[2]}
     </p>
   </form>
 ) : (
   <div class={className}>
     <slot>
-      <Button href="/start/" variant={dark ? 'primary' : 'dark'} arrow data-cta={`worksheet-${source}`}>Get the free worksheet</Button>
+      <Button href="/start/" variant={dark ? 'primary' : 'dark'} arrow data-cta={`worksheet-${source}`}>{FORM.worksheet}</Button>
     </slot>
   </div>
 )}
