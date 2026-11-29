@@ -1,0 +1,8 @@
+---
+import ArticlePage from '@components/pages/ArticlePage.astro';
+import { translatedArticlePaths } from '@lib/translated-article-paths';
+
+export const getStaticPaths = () => translatedArticlePaths('fa');
+---
+
+<ArticlePage {...Astro.props} lang="fa" />

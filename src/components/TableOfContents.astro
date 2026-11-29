@@ -10,12 +10,16 @@
  * which degrades to a plain link list if it never runs.
  */
 import type { MarkdownHeading } from 'astro';
+import { ARTICLE_UI } from '../i18n/articles';
+import type { Lang } from '../i18n/locales';
 
 interface Props {
   headings: MarkdownHeading[];
+  lang?: Lang;
 }
 
-const { headings } = Astro.props;
+const { headings, lang = 'en' } = Astro.props;
+const ui = ARTICLE_UI[lang];
 const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 
@@ -23,12 +27,12 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
   items.length > 0 && (
     <details class="group/toc my-8 border border-line">
       <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3">
-        <span class="font-mono text-[11px] font-bold tracking-[0.16em] text-accent-ink uppercase">Contents</span>
+        <span class="font-mono text-[11px] font-bold tracking-[0.16em] text-accent-ink uppercase">{ui.contents}</span>
         <span class="font-mono text-lg text-meta transition-transform duration-(--duration-fast) group-open/toc:rotate-45" aria-hidden="true">
           +
         </span>
       </summary>
-      <nav aria-label="Table of contents" class="border-t border-line px-5 py-4">
+      <nav aria-label={ui.tocLabel} class="border-t border-line px-5 py-4">
         <ol id="toc-list" class="space-y-2">
           {items.map((h) => (
             <li class:list={[h.depth === 3 && 'ps-4']}>

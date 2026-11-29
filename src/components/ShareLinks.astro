@@ -5,22 +5,27 @@
  * Milad's, and Copy Link is a few lines of clipboard JS with a text
  * fallback if it's ever unsupported.
  */
+import { ARTICLE_UI } from '../i18n/articles';
+import type { Lang } from '../i18n/locales';
+
 interface Props {
   url: string;
   title: string;
+  lang?: Lang;
 }
 
-const { url, title } = Astro.props;
+const { url, title, lang = 'en' } = Astro.props;
+const ui = ARTICLE_UI[lang];
 const linkedInHref = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
 ---
 
 <div class="flex flex-wrap items-center gap-4 font-mono text-[11px] tracking-wide uppercase">
-  <span class="text-meta">Share</span>
+  <span class="text-meta">{ui.share}</span>
   <a
     href={linkedInHref}
     target="_blank"
     rel="noopener noreferrer"
-    aria-label={`Share "${title}" on LinkedIn`}
+    aria-label={ui.shareOn(title)}
     data-cta="article-share-linkedin"
     class="inline-flex min-h-11 items-center text-body hover:text-accent-ink"
   >
@@ -29,11 +34,13 @@ const linkedInHref = `https://www.linkedin.com/sharing/share-offsite/?url=${enco
   <button
     type="button"
     data-copy-link={url}
+    data-copied={ui.copied}
+    data-copy-failed={ui.copyFailed}
     data-cta="article-share-copy"
-    aria-label="Copy link to this article"
+    aria-label={ui.copyAria}
     class="inline-flex min-h-11 items-center text-body hover:text-accent-ink"
   >
-    <span data-copy-label>Copy Link</span>
+    <span data-copy-label>{ui.copy}</span>
   </button>
 </div>
 
@@ -46,9 +53,9 @@ const linkedInHref = `https://www.linkedin.com/sharing/share-offsite/?url=${enco
       const url = button.dataset.copyLink!;
       try {
         await navigator.clipboard.writeText(url);
-        label.textContent = 'Copied';
+        label.textContent = button.dataset.copied ?? 'Copied';
       } catch {
-        label.textContent = 'Copy failed';
+        label.textContent = button.dataset.copyFailed ?? 'Copy failed';
       }
       setTimeout(() => {
         label.textContent = defaultText;

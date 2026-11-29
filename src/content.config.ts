@@ -138,9 +138,27 @@ const experience = defineCollection({
   }),
 });
 
+/**
+ * Persian and Arabic translations of articles, one Markdown file per
+ * language: src/content/articles-i18n/<fa|ar>/<English article id>.md.
+ * Only the words are translated here: the date, topic, video and images
+ * come from the English article, and a translation is published exactly
+ * when its English article is (see getTranslatedArticles).
+ */
+const articleTranslations = defineCollection({
+  loader: glob({ pattern: contentPattern, base: './src/content/articles-i18n' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    quote: z.string().optional(),
+    tags: z.array(z.string()).default([]),
+  }),
+});
+
 export const collections = {
   projects,
   articles,
+  articleTranslations,
   books,
   speaking,
   resources,

@@ -12,7 +12,7 @@ import PageHero from '@components/PageHero.astro';
 import IdeaRow from '@components/IdeaRow.astro';
 import Button from '@components/Button.astro';
 import SignupForm from '@components/SignupForm.astro';
-import { getPublishedArticles } from '@lib/articles';
+import { getPublishedArticles, getTranslatedArticles } from '@lib/articles';
 import { SITE, TOPICS } from '@lib/site';
 import { IDEAS_COPY } from '../../i18n/lists';
 import { digits, localize, type Lang } from '../../i18n/locales';
@@ -23,9 +23,10 @@ interface Props {
 
 const { lang = 'en' } = Astro.props;
 const t = IDEAS_COPY[lang];
-const enBlock = lang === 'en' ? {} : { lang: 'en', dir: 'ltr' };
-
 const articles = await getPublishedArticles();
+// Persian/Arabic: translated articles show in this language; the rest stay English.
+const translations = lang === 'en' ? {} : Object.fromEntries((await getTranslatedArticles(lang)).map(({ article, translation }) => [article.id, translation]));
+const someEnglish = lang !== 'en' && articles.some((a) => !translations[a.id]);
 const groups = TOPICS.map((topic, i) => ({
   ...topic,
   title: t.topics[i].title,
@@ -55,7 +56,7 @@ const breadcrumbSchema = {
         ))}
       </ul>
     </nav>
-    {t.note && <p class="mt-6 text-sm text-on-dark-muted">{t.note}</p>}
+    {someEnglish && t.note && <p class="mt-6 text-sm text-on-dark-muted">{t.note}</p>}
   </PageHero>
 
   <div class="on-paper bg-paper text-ink">
@@ -67,8 +68,8 @@ const breadcrumbSchema = {
             <p class="text-meta">{group.line}</p>
           </div>
           {group.articles.length > 0 ? (
-            <div class="divide-y divide-line" {...enBlock}>
-              {group.articles.map((article) => <IdeaRow article={article} />)}
+            <div class="divide-y divide-line">
+              {group.articles.map((article) => <IdeaRow article={article} lang={lang} translation={translations[article.id]} />)}
             </div>
           ) : (
             <p class="py-7 text-body">

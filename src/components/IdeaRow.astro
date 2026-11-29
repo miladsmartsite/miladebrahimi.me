@@ -2,24 +2,43 @@
 /**
  * One article in a list: topic, title, one-line description, date and
  * reading time. Used on /ideas, the homepage and related-reading lists.
+ * On a Persian/Arabic page, a row with a translation shows it (and links to
+ * the translated article); a row without one stays English, left to right.
  */
 import type { CollectionEntry } from 'astro:content';
-import { readingTime } from '@lib/reading-time';
+import { readingMinutes, readingTime } from '@lib/reading-time';
+import { TOPICS } from '@lib/site';
+import { ARTICLE_UI } from '../i18n/articles';
+import { IDEAS_COPY } from '../i18n/lists';
+import { digits, localize, type Lang } from '../i18n/locales';
 
 interface Props {
   article: CollectionEntry<'articles'>;
   tone?: 'dark' | 'paper';
   /** Larger title, for a featured entry. */
   large?: boolean;
+  lang?: Lang;
+  /** This article's translation in `lang`, if there is one. */
+  translation?: CollectionEntry<'articleTranslations'>;
 }
 
-const { article, tone = 'paper', large = false } = Astro.props;
+const { article, tone = 'paper', large = false, lang = 'en', translation } = Astro.props;
 const dark = tone === 'dark';
-const date = article.data.publishDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const tr = lang !== 'en' ? translation : undefined;
+const ui = ARTICLE_UI[tr ? lang : 'en'];
+const date = article.data.publishDate.toLocaleDateString(tr ? ui.dateLocale : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const topicIndex = TOPICS.findIndex((t) => t.title === article.data.category);
+const category = tr && topicIndex >= 0 ? IDEAS_COPY[lang].topics[topicIndex].title : article.data.category;
+const title = tr?.data.title ?? article.data.title;
+const description = tr?.data.description ?? article.data.description;
+const minutes = tr ? digits(ui.minRead(readingMinutes(tr.body ?? '')), lang) : readingTime(article.body ?? '');
+const href = tr ? localize(`/ideas/${article.id}/`, lang) : `/ideas/${article.id}/`;
+// An English row inside a Persian/Arabic page.
+const englishRow = lang !== 'en' && !tr ? { lang: 'en', dir: 'ltr' } : {};
 ---
 
-<a href={`/ideas/${article.id}/`} class="group/idea grid gap-3 py-7 sm:grid-cols-[11rem_1fr] sm:gap-8">
-  <p class:list={['label pt-1.5', dark ? 'text-accent' : 'text-accent-ink']}>{article.data.category}</p>
+<a href={href} class="group/idea grid gap-3 py-7 sm:grid-cols-[11rem_1fr] sm:gap-8" {...englishRow}>
+  <p class:list={['label pt-1.5', dark ? 'text-accent' : 'text-accent-ink']}>{category}</p>
   <div class="min-w-0">
     <h3
       class:list={[
@@ -28,11 +47,11 @@ const date = article.data.publishDate.toLocaleDateString('en-GB', { day: 'numeri
         dark ? 'text-paper group-hover/idea:text-accent' : 'text-ink group-hover/idea:text-accent-ink',
       ]}
     >
-      {article.data.title}
+      {title}
     </h3>
-    <p class:list={['mt-2 max-w-2xl', large ? 'text-lg' : '', dark ? 'text-on-dark-muted' : 'text-body']}>{article.data.description}</p>
+    <p class:list={['mt-2 max-w-2xl', large ? 'text-lg' : '', dark ? 'text-on-dark-muted' : 'text-body']}>{description}</p>
     <p class:list={['label mt-3 text-[11px]', dark ? 'text-on-dark-muted' : 'text-meta']}>
-      <time datetime={article.data.publishDate.toISOString()}>{date}</time> · {readingTime(article.body ?? '')}
+      <time datetime={article.data.publishDate.toISOString()}>{date}</time> · {minutes}
     </p>
   </div>
 </a>

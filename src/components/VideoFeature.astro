@@ -6,14 +6,19 @@
  * its cookies, never loads for people who don't watch. On play it swaps in
  * the youtube-nocookie.com player.
  */
+import { ARTICLE_UI } from '../i18n/articles';
+import type { Lang } from '../i18n/locales';
+
 interface Props {
   title: string;
   url: string;
   category?: string;
   class?: string;
+  lang?: Lang;
 }
 
-const { title, url, category, class: className = '' } = Astro.props;
+const { title, url, category, class: className = '', lang = 'en' } = Astro.props;
+const ui = ARTICLE_UI[lang];
 const id = url.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/)?.[1];
 ---
 
@@ -25,7 +30,7 @@ const id = url.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/)?.
         target="_blank"
         rel="noopener noreferrer"
         class="video-play group/play absolute inset-0 block"
-        aria-label={`Play video: ${title}`}
+        aria-label={ui.play(title)}
         data-cta="article-video-play"
       >
         <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" decoding="async" class="h-full w-full object-cover opacity-80 transition-opacity group-hover/play:opacity-100" />
@@ -36,7 +41,7 @@ const id = url.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/)?.
     </div>
     <figcaption class="mt-3 flex flex-wrap items-baseline justify-between gap-2 text-sm text-meta">
       <span>{category ? `${category} · ` : ''}{title}</span>
-      <a href={url} target="_blank" rel="noopener noreferrer" class="underline underline-offset-2">Watch on YouTube</a>
+      <a href={url} target="_blank" rel="noopener noreferrer" class="underline underline-offset-2">{ui.watchOnYouTube}</a>
     </figcaption>
   </figure>
 ) : (

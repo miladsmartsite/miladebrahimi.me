@@ -17,12 +17,29 @@ export const LANG_ORDER: Lang[] = ['en', 'fa', 'ar'];
 /** English paths that have fa and ar versions. Add a path here when its pages ship. */
 export const TRANSLATED = ['/', '/about/', '/about/resume/', '/balance-wheel/', '/books/', '/coaching/', '/contact/', '/ideas/', '/newsletter/', '/privacy/', '/videos/'] as const;
 
+/**
+ * Articles that have both a Persian and an Arabic translation
+ * (src/content/articles-i18n/<lang>/<id>.md). Their /ideas/<id>/ pages are
+ * translated; a translated page is built only once the English article is
+ * published (getTranslatedArticles), the same moment the English page is.
+ */
+const articleFiles = Object.keys(import.meta.glob('../content/articles-i18n/*/*.md'));
+const articleIds = (lang: 'fa' | 'ar') =>
+  new Set(articleFiles.filter((f) => f.includes(`/articles-i18n/${lang}/`)).map((f) => f.slice(f.lastIndexOf('/') + 1, -3)));
+const faArticles = articleIds('fa');
+const arArticles = articleIds('ar');
+export const TRANSLATED_ARTICLES: string[] = [...faArticles].filter((id) => arArticles.has(id));
+
 /** Sections where every page under the path has fa and ar versions. */
 export const TRANSLATED_SECTIONS = ['/about/work/'] as const;
 
 export function isTranslated(path: string): boolean {
   const p = normalize(path);
-  return (TRANSLATED as readonly string[]).includes(p) || TRANSLATED_SECTIONS.some((s) => p.startsWith(s));
+  return (
+    (TRANSLATED as readonly string[]).includes(p) ||
+    TRANSLATED_SECTIONS.some((s) => p.startsWith(s)) ||
+    TRANSLATED_ARTICLES.some((id) => p === `/ideas/${id}/`)
+  );
 }
 
 function normalize(path: string): string {
