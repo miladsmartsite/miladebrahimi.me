@@ -7,7 +7,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 import sitemap from '@astrojs/sitemap';
 
-import { findPublishDateProblem } from './src/lib/publication.ts';
+import { findPublishDateProblem, parsePublishDate } from './src/lib/publication.ts';
 
 const articlesDir = path.join(process.cwd(), 'src/content/articles');
 
@@ -21,6 +21,22 @@ for (const file of fs.readdirSync(articlesDir)) {
   if (!file.endsWith('.md') || file === 'README.md') continue;
   const problem = findPublishDateProblem(fs.readFileSync(path.join(articlesDir, file), 'utf-8'));
   if (problem) throw new Error(`Invalid publishDate in src/content/articles/${file}: ${problem}`);
+}
+
+// Roadmap 32: each article's last change (updatedDate, else publishDate)
+// as <lastmod> in the sitemap, for the English page and its translations.
+// Other pages have no trustworthy date, so they get none (a wrong lastmod
+// is worse than none).
+const lastmodByPath = new Map();
+for (const file of fs.readdirSync(articlesDir)) {
+  if (!file.endsWith('.md') || file === 'README.md') continue;
+  const text = fs.readFileSync(path.join(articlesDir, file), 'utf-8');
+  const field = (name) => text.match(new RegExp(`^${name}:\s*(.+)$`, 'm'))?.[1].trim().replace(/^["']|["']$/g, '');
+  const updated = field('updatedDate');
+  const date = updated ? new Date(updated) : parsePublishDate(field('publishDate') ?? '');
+  if (Number.isNaN(date.getTime())) continue;
+  const id = file.replace(/\.md$/, '');
+  for (const prefix of ['', '/fa', '/ar']) lastmodByPath.set(`${prefix}/ideas/${id}/`, date.toISOString());
 }
 
 // Every URL the site has ever published keeps working after the November
@@ -76,6 +92,10 @@ export default defineConfig({
       i18n: {
         defaultLocale: 'en',
         locales: { en: 'en', fa: 'fa', ar: 'ar' },
+      },
+      serialize(item) {
+        const lastmod = lastmodByPath.get(new URL(item.url).pathname);
+        return lastmod ? { ...item, lastmod } : item;
       },
       // Only canonical pages: never an old address that forwards elsewhere,
       // and never the Persian/Arabic "page not found" pages.
