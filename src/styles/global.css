@@ -338,12 +338,12 @@
   .prose ul,
   .prose ol {
     margin-block: 1.2em;
-    padding-left: 1.5em;
+    padding-inline-start: 1.5em;
   }
 
   .prose ul {
     list-style: none;
-    padding-left: 1.25em;
+    padding-inline-start: 1.25em;
   }
 
   .prose ul > li {
@@ -353,7 +353,7 @@
   .prose ul > li::before {
     content: "";
     position: absolute;
-    left: -1.25em;
+    inset-inline-start: -1.25em;
     top: 0.75em;
     width: 0.6em;
     height: 2px;
@@ -373,7 +373,7 @@
   .prose ol > li::before {
     content: counter(prose-ol);
     position: absolute;
-    left: -1.6em;
+    inset-inline-start: -1.6em;
     font-family: var(--font-display);
     font-weight: 800;
     font-size: 0.95em;
@@ -386,8 +386,8 @@
 
   .prose blockquote {
     margin-block: 1.75em;
-    padding-left: 1.25em;
-    border-left: 3px solid var(--color-accent-ink);
+    padding-inline-start: 1.25em;
+    border-inline-start: 3px solid var(--color-accent-ink);
     font-family: var(--font-display);
     font-weight: 700;
     font-size: 1.2em;
@@ -435,19 +435,21 @@
 
   .prose th {
     border-bottom: 2px solid var(--color-ink);
-    padding: 0.5em 1em 0.5em 0;
+    padding-block: 0.5em;
+    padding-inline: 0 1em;
     font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--color-meta);
-    text-align: left;
+    text-align: start;
     white-space: nowrap;
   }
 
   .prose td {
     border-bottom: 1px solid var(--color-line);
-    padding: 0.6em 1em 0.6em 0;
+    padding-block: 0.6em;
+    padding-inline: 0 1em;
     vertical-align: top;
   }
 
@@ -478,4 +480,13 @@
     font-size: 0.85em;
     color: var(--color-ink);
   }
+}
+
+/* Numbered lists count in Persian / Arabic-Indic digits on those pages. */
+:root[lang="fa"] .prose ol > li::before {
+  content: counter(prose-ol, persian);
+}
+
+:root[lang="ar"] .prose ol > li::before {
+  content: counter(prose-ol, arabic-indic);
 }
