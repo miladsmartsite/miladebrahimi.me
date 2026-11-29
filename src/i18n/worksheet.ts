@@ -54,10 +54,10 @@ export const WORKSHEET_COPY: Record<Lang, Worksheet> = {
   },
   fa: {
     title: 'ورک‌شیت چرخ تعادل (قابل چاپ)',
-    description: 'ورک‌شیت رایگان دوصفحه‌ای چرخ تعادل از Self-Coaching Blueprint نوشتهٔ میلاد ابراهیمی: به هشت حوزهٔ زندگی‌ات نمره بده، چرخت را بکش، یک حوزه را برای ۴۰ روز انتخاب کن و هفت شب پیگیری کن.',
+    description: 'ورک‌شیت رایگان دوصفحه‌ای چرخ تعادل از Self‑Coaching Blueprint نوشتهٔ میلاد ابراهیمی: به هشت حوزهٔ زندگی‌ات نمره بده، چرخت را بکش، یک حوزه را برای ۴۰ روز انتخاب کن و هفت شب پیگیری کن.',
     kicker: 'ورک‌شیت رایگان · چاپ یا ذخیره به‌صورت PDF',
     heading: 'به زندگی‌ات با *۸ عدد* نمره بده.',
-    intro: 'دو صفحه از Self-Coaching Blueprint. چاپشان کن، یا به‌صورت PDF ذخیره کن و روی تبلتت پرشان کن.',
+    intro: 'دو صفحه از Self‑Coaching Blueprint. چاپشان کن، یا به‌صورت PDF ذخیره کن و روی تبلتت پرشان کن.',
     print: 'چاپ یا ذخیره به‌صورت PDF',
     online: ['آنلاین راحت‌تری؟ ', 'چرخ تعادل آنلاین'],
     steps: [
@@ -77,15 +77,15 @@ export const WORKSHEET_COPY: Record<Lang, Worksheet> = {
       score: 'نمرهٔ امروز (۱ تا ۱۰)',
       step: 'یک قدم برای نمرهٔ بهتر فردا',
     },
-    footer: 'miladebrahimi.me · Self-Coaching Blueprint، صفحه‌های ۴۹ تا ۵۹',
+    footer: 'miladebrahimi.me · Self‑Coaching Blueprint، صفحه‌های ۴۹ تا ۵۹',
     pageOf: 'صفحهٔ {n} از ۲',
   },
   ar: {
     title: 'ورقة عمل عجلة التوازن (للطباعة)',
-    description: 'ورقة عمل مجانية من صفحتين لعجلة التوازن من كتاب Self-Coaching Blueprint لميلاد إبراهيمي: قيّم ثمانية مجالات في حياتك، وارسم عجلتك، واختر مجالًا واحدًا لأربعين يومًا، وتابع سبع ليالٍ.',
+    description: 'ورقة عمل مجانية من صفحتين لعجلة التوازن من كتاب Self‑Coaching Blueprint لميلاد إبراهيمي: قيّم ثمانية مجالات في حياتك، وارسم عجلتك، واختر مجالًا واحدًا لأربعين يومًا، وتابع سبع ليالٍ.',
     kicker: 'ورقة عمل مجانية · اطبعها أو احفظها PDF',
     heading: 'قيّم حياتك في *٨ أرقام.*',
-    intro: 'صفحتان من Self-Coaching Blueprint. اطبعهما، أو احفظهما PDF واملأهما على جهازك اللوحي.',
+    intro: 'صفحتان من Self‑Coaching Blueprint. اطبعهما، أو احفظهما PDF واملأهما على جهازك اللوحي.',
     print: 'اطبع أو احفظ PDF',
     online: ['تفضّلها أونلاين؟ ', 'عجلة التوازن أونلاين'],
     steps: [
@@ -105,7 +105,7 @@ export const WORKSHEET_COPY: Record<Lang, Worksheet> = {
       score: 'درجة اليوم (١–١٠)',
       step: 'خطوة واحدة لدرجة أفضل غدًا',
     },
-    footer: 'miladebrahimi.me · Self-Coaching Blueprint، الصفحات ٤٩–٥٩',
+    footer: 'miladebrahimi.me · Self‑Coaching Blueprint، الصفحات ٤٩–٥٩',
     pageOf: 'الصفحة {n} من ٢',
   },
 };

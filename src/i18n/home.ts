@@ -153,7 +153,7 @@ export const HOME_COPY: Record<Lang, Home> = {
     books: {
       kicker: 'کتاب‌ها',
       heading: 'سه کتاب، یک *سیستم.*',
-      text: 'یک دهه کوچینگ در سه کتاب: مهندسی زمان، تعادل و Self-Coaching Blueprint.',
+      text: 'یک دهه کوچینگ در سه کتاب: مهندسی زمان، تعادل و Self‑Coaching Blueprint.',
       more: 'دربارهٔ کتاب‌ها',
       languages: { English: 'انگلیسی', Persian: 'فارسی' },
     },
@@ -169,7 +169,7 @@ export const HOME_COPY: Record<Lang, Home> = {
     about: {
       kicker: 'درباره من',
       text: 'مهندس عمران در پیشینه، کوچ از سر علاقه. بیش از ده سال است که به آدم‌ها کمک می‌کنم زمانشان را برنامه‌ریزی کنند، هدف‌هایی بگذارند که ماندگار باشد و زندگی‌شان را در تعادل نگه دارند.',
-      facts: 'نویسندهٔ Self-Coaching Blueprint و مهندسی زمان. بنیان‌گذار آکادمی ME. ساکن مسقط، عمان.',
+      facts: 'نویسندهٔ Self‑Coaching Blueprint و مهندسی زمان. بنیان‌گذار آکادمی ME. ساکن مسقط، عمان.',
       more: 'رزومهٔ کامل',
       moreHref: '/about/resume/',
     },
@@ -226,7 +226,7 @@ export const HOME_COPY: Record<Lang, Home> = {
     books: {
       kicker: 'الكتب',
       heading: 'ثلاثة كتب، *نظام* واحد.',
-      text: 'عقد من الكوتشينغ في ثلاثة كتب: هندسة الوقت، والتوازن، وSelf-Coaching Blueprint.',
+      text: 'عقد من الكوتشينغ في ثلاثة كتب: هندسة الوقت، والتوازن، وSelf‑Coaching Blueprint.',
       more: 'عن الكتب',
       languages: { English: 'الإنجليزية', Persian: 'الفارسية' },
     },
@@ -242,7 +242,7 @@ export const HOME_COPY: Record<Lang, Home> = {
     about: {
       kicker: 'عنّي',
       text: 'مهندس مدني في الأساس، وكوتش بالشغف. منذ أكثر من عشر سنوات أساعد الناس على تخطيط وقتهم، ووضع أهداف تدوم، والحفاظ على توازن حياتهم.',
-      facts: 'مؤلف Self-Coaching Blueprint وهندسة الوقت. مؤسس أكاديمية ME. مقيم في مسقط، عُمان.',
+      facts: 'مؤلف Self‑Coaching Blueprint وهندسة الوقت. مؤسس أكاديمية ME. مقيم في مسقط، عُمان.',
       more: 'السيرة الذاتية الكاملة',
       moreHref: '/about/resume/',
     },

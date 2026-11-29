@@ -43,11 +43,11 @@ export const BOOKS_COPY: Record<Lang, Books> = {
   fa: {
     title: 'کتاب‌ها',
     description:
-      'کتاب‌های میلاد ابراهیمی: Self-Coaching Blueprint، Time Engineering و The Balance Book. یک دهه کوچینگ دربارهٔ زمان، رهبری خود و تعادل.',
+      'کتاب‌های میلاد ابراهیمی: Self‑Coaching Blueprint، Time Engineering و The Balance Book. یک دهه کوچینگ دربارهٔ زمان، رهبری خود و تعادل.',
     kicker: 'کتاب‌ها',
     heading: 'سه کتاب، یک *سیستم.*',
     subtitle:
-      'اول Time Engineering آمد، بعد The Balance Book و بعد Self-Coaching Blueprint. هر کدام یکی از ستون‌های یک روش‌اند و هر Short روزانه از دل آن‌ها می‌آید.',
+      'اول Time Engineering آمد، بعد The Balance Book و بعد Self‑Coaching Blueprint. هر کدام یکی از ستون‌های یک روش‌اند و هر Short روزانه از دل آن‌ها می‌آید.',
     pillar: 'ستون',
     book: 'کتاب',
     languages: { English: 'انگلیسی', Persian: 'فارسی' },
@@ -56,7 +56,7 @@ export const BOOKS_COPY: Record<Lang, Books> = {
     persianNote: 'به زبان فارسی منتشر شده است. ایده‌هایش به انگلیسی در Shortهای روزانه و مقاله‌ها می‌آیند.',
     planner: {
       kicker: 'همراه کتاب · نسخهٔ چاپی',
-      description: 'دفتر برنامه‌ریزی چاپی که از ابزارهای Self-Coaching Blueprint ساخته شده: چرخ تعادلت، یک حوزهٔ انتخاب‌شده و ۴۰ روز برنامهٔ صبح و پرسش‌های شب.',
+      description: 'دفتر برنامه‌ریزی چاپی که از ابزارهای Self‑Coaching Blueprint ساخته شده: چرخ تعادلت، یک حوزهٔ انتخاب‌شده و ۴۰ روز برنامهٔ صبح و پرسش‌های شب.',
       cta: 'خرید از Amazon',
     },
     descriptions: {
@@ -69,11 +69,11 @@ export const BOOKS_COPY: Record<Lang, Books> = {
   ar: {
     title: 'الكتب',
     description:
-      'كتب ميلاد إبراهيمي: Self-Coaching Blueprint وTime Engineering وThe Balance Book. عقد من الكوتشينغ في الوقت وقيادة الذات والتوازن.',
+      'كتب ميلاد إبراهيمي: Self‑Coaching Blueprint وTime Engineering وThe Balance Book. عقد من الكوتشينغ في الوقت وقيادة الذات والتوازن.',
     kicker: 'الكتب',
     heading: 'ثلاثة كتب، *نظام واحد.*',
     subtitle:
-      'جاء Time Engineering أولًا، ثم The Balance Book، ثم Self-Coaching Blueprint. كل كتاب ركيزة من ركائز الممارسة نفسها، ومنها يأتي كل Short يومي.',
+      'جاء Time Engineering أولًا، ثم The Balance Book، ثم Self‑Coaching Blueprint. كل كتاب ركيزة من ركائز الممارسة نفسها، ومنها يأتي كل Short يومي.',
     pillar: 'ركيزة',
     book: 'كتاب',
     languages: { English: 'الإنجليزية', Persian: 'الفارسية' },
@@ -82,7 +82,7 @@ export const BOOKS_COPY: Record<Lang, Books> = {
     persianNote: 'صدر باللغة الفارسية. تظهر أفكاره بالإنجليزية في الـShorts اليومية والمقالات.',
     planner: {
       kicker: 'رفيق الكتاب · نسخة مطبوعة',
-      description: 'مخطط مطبوع مبني على أدوات Self-Coaching Blueprint: عجلة التوازن الخاصة بك، ومجال واحد مختار، وأربعون يومًا من خطط الصباح وأسئلة المساء.',
+      description: 'مخطط مطبوع مبني على أدوات Self‑Coaching Blueprint: عجلة التوازن الخاصة بك، ومجال واحد مختار، وأربعون يومًا من خطط الصباح وأسئلة المساء.',
       cta: 'احصل عليه من Amazon',
     },
     descriptions: {
