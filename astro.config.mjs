@@ -71,6 +71,12 @@ export default defineConfig({
 
   integrations: [
     sitemap({
+      // Each page lists its English, Persian and Arabic versions
+      // (xhtml:link hreflang), matching the alternates in every page's <head>.
+      i18n: {
+        defaultLocale: 'en',
+        locales: { en: 'en', fa: 'fa', ar: 'ar' },
+      },
       // Only canonical pages: never an old address that forwards elsewhere,
       // and never the Persian/Arabic "page not found" pages.
       filter: (page) => {

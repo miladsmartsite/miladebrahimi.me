@@ -1,9 +1,9 @@
 /// <reference types="astro/client" />
 
 interface ImportMetaEnv {
-  /** Public Umami website id — safe to expose client-side (not a secret).
-   * Overrides ANALYTICS.umamiWebsiteId in site.ts when set (see Analytics.astro). */
-  readonly PUBLIC_UMAMI_WEBSITE_ID?: string;
+  /** Public Google Analytics 4 measurement id ("G-…"), not a secret.
+   * Overrides ANALYTICS.gaMeasurementId in src/lib/site.ts when set (see Analytics.astro). */
+  readonly PUBLIC_GA_MEASUREMENT_ID?: string;
 }
 
 interface ImportMeta {
@@ -11,8 +11,7 @@ interface ImportMeta {
 }
 
 interface Window {
-  /** Present only when the Umami tracker script has loaded. */
-  umami?: {
-    track: (eventName: string, data?: Record<string, unknown>) => void;
-  };
+  /** Present only when Google Analytics is configured and the page is on the real domain. */
+  gtag?: (...args: unknown[]) => void;
+  dataLayer?: unknown[];
 }

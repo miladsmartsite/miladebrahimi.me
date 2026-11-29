@@ -390,19 +390,23 @@ export const CV = {
 } as const;
 
 /**
- * Visitor statistics (Umami Cloud, cookieless; see docs/analytics.md).
- * `umamiWebsiteId` is the Website ID from Umami's dashboard. It is public
- * (it sits in every page's source), so it can live here. Empty = analytics
- * off: no script, no events, and the privacy page says so. A build
- * variable PUBLIC_UMAMI_WEBSITE_ID, when set, takes precedence.
- * Only visits on `domain` are counted, never local previews.
+ * Google Analytics 4 and Google Search Console (see docs/analytics.md).
+ * `gaMeasurementId` is the GA4 web stream's Measurement ID ("G-…"). It is
+ * public (it sits in every page's source), so it can live here. Empty =
+ * analytics off: no script, no events, and the privacy page says so. The
+ * build variable PUBLIC_GA_MEASUREMENT_ID, when set, takes precedence.
+ * GA only loads on `domain`, so local previews are never counted.
+ * `googleSiteVerification`: only needed if Search Console ever asks for the
+ * HTML-tag method; the property is already verified another way.
  */
 export const ANALYTICS = {
-  umamiWebsiteId: '',
+  gaMeasurementId: '',
   domain: 'miladebrahimi.me',
+  googleSiteVerification: '',
 } as const;
 
-/** The Umami website id in effect for this build, or '' when analytics is off. */
-export function umamiWebsiteId(): string {
-  return (import.meta.env?.PUBLIC_UMAMI_WEBSITE_ID || ANALYTICS.umamiWebsiteId || '').trim();
+/** The GA4 measurement id in effect for this build, or '' when analytics is off (or the id is malformed). */
+export function gaMeasurementId(): string {
+  const id = (import.meta.env?.PUBLIC_GA_MEASUREMENT_ID || ANALYTICS.gaMeasurementId || '').trim();
+  return /^G-[A-Z0-9]{6,}$/.test(id) ? id : '';
 }

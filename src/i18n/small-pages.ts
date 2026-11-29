@@ -2,7 +2,8 @@
  * Copy for the short pages (/contact, /newsletter, /privacy) in English,
  * Persian and Arabic. The privacy note describes what the site actually
  * does; when an email service or analytics is switched on, the matching
- * paragraph in each language takes over automatically, but re-read all
+ * paragraph in each language takes over automatically (Google Analytics
+ * when a GA4 id is set in site.ts), but re-read all
  * three when the site's data practice changes.
  */
 import type { Lang } from './locales';
@@ -164,8 +165,8 @@ export const PRIVACY_COPY: Record<Lang, Privacy> = {
     stats: {
       heading: 'Visitor statistics',
       on: [
-        'The site counts visits with Umami, which uses no cookies and stores no personal data: no IP addresses, no profiles across sites.',
-        'It tells me which pages are read and which buttons are used, nothing about who you are.',
+        'The site counts visits with Google Analytics. It sets analytics cookies and sends Google the usual details of a visit: the pages you open, the buttons you use, your approximate location and your device type.',
+        'I use this only to see which pages are read and which buttons are used. Google signals and ad personalization are switched off, and nothing is used for advertising. Google’s own privacy policy applies, and you can block these cookies in your browser.',
       ],
       off: 'The site does not run visitor analytics at the moment.',
     },
@@ -197,8 +198,8 @@ export const PRIVACY_COPY: Record<Lang, Privacy> = {
     stats: {
       heading: 'آمار بازدید',
       on: [
-        'این سایت بازدیدها را با Umami می‌شمارد که هیچ کوکی‌ای به کار نمی‌برد و هیچ دادهٔ شخصی‌ای ذخیره نمی‌کند: نه آدرس IP، نه پروفایلی در سایت‌های مختلف.',
-        'فقط به من می‌گوید کدام صفحه‌ها خوانده می‌شوند و از کدام دکمه‌ها استفاده می‌شود، نه چیزی دربارهٔ اینکه تو کی هستی.',
+        'این سایت بازدیدها را با Google Analytics می‌شمارد. این سرویس کوکی‌های آماری می‌گذارد و جزئیات معمول یک بازدید را برای گوگل می‌فرستد: صفحه‌هایی که باز می‌کنی، دکمه‌هایی که می‌زنی، موقعیت تقریبی‌ات و نوع دستگاهت.',
+        'من از این فقط برای دیدن اینکه کدام صفحه‌ها خوانده می‌شوند و از کدام دکمه‌ها استفاده می‌شود استفاده می‌کنم. Google signals و شخصی‌سازی تبلیغات خاموش‌اند و هیچ چیز برای تبلیغات به کار نمی‌رود. سیاست حریم خصوصی خود گوگل اعمال می‌شود و می‌توانی این کوکی‌ها را در مرورگرت مسدود کنی.',
       ],
       off: 'این سایت فعلاً آمار بازدیدکنندگان را جمع نمی‌کند.',
     },
@@ -230,8 +231,8 @@ export const PRIVACY_COPY: Record<Lang, Privacy> = {
     stats: {
       heading: 'إحصاءات الزوار',
       on: [
-        'يحصي الموقع الزيارات باستخدام Umami، الذي لا يستخدم ملفات تعريف الارتباط ولا يخزّن أي بيانات شخصية: لا عناوين IP، ولا ملفات تعريف عبر المواقع.',
-        'يخبرني فقط بالصفحات التي تُقرأ والأزرار التي تُستخدم، ولا شيء عن هويتك.',
+        'يحصي الموقع الزيارات باستخدام Google Analytics. وهو يضع ملفات تعريف ارتباط إحصائية ويرسل إلى Google التفاصيل المعتادة للزيارة: الصفحات التي تفتحها، والأزرار التي تستخدمها، وموقعك التقريبي، ونوع جهازك.',
+        'أستخدم ذلك فقط لمعرفة الصفحات التي تُقرأ والأزرار التي تُستخدم. وقد أُوقفت Google signals وتخصيص الإعلانات، ولا يُستخدم شيء لأغراض إعلانية. وتنطبق سياسة الخصوصية الخاصة بـ Google، ويمكنك حظر ملفات تعريف الارتباط هذه من متصفحك.',
       ],
       off: 'لا يشغّل الموقع أي إحصاءات للزوار حاليًا.',
     },

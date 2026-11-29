@@ -1,5 +1,5 @@
 ---
-import { SITE } from '@lib/site';
+import { SITE, ANALYTICS } from '@lib/site';
 import type { Lang } from '../i18n/locales';
 
 interface Props {
@@ -39,6 +39,7 @@ const resolvedImage = image ? new URL(image, Astro.site) : undefined;
 <meta name="description" content={description} />
 <link rel="canonical" href={canonicalURL} />
 {noindex && <meta name="robots" content="noindex, nofollow" />}
+{ANALYTICS.googleSiteVerification && <meta name="google-site-verification" content={ANALYTICS.googleSiteVerification} />}
 
 <!-- Open Graph -->
 <meta property="og:type" content={type} />

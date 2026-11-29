@@ -1,26 +1,43 @@
 ---
 /**
- * Umami — chosen for zero-cookie, no-personal-data tracking (full
- * comparison in docs/analytics.md). Renders nothing at all while no website
- * id is set (ANALYTICS in site.ts, or the PUBLIC_UMAMI_WEBSITE_ID build
- * variable), so a missing config never breaks the build. data-domains
- * keeps local previews and copies of the site out of the statistics.
+ * Google Analytics 4 (see docs/analytics.md). Renders nothing at all while
+ * no measurement id is set (ANALYTICS in site.ts, or the
+ * PUBLIC_GA_MEASUREMENT_ID build variable), so a missing config never
+ * breaks the build. GA loads only on the real domain, so local previews and
+ * copies of the site are never counted. Every pageview carries the page
+ * language as GA4's built-in "Content group" (en / fa / ar), so reports can
+ * be split by language with no custom setup. Google signals and ad
+ * personalization are off.
  */
-import { ANALYTICS, umamiWebsiteId } from '@lib/site';
+import { ANALYTICS, gaMeasurementId } from '@lib/site';
+import { langOf } from '../i18n/locales';
 
-const websiteId = umamiWebsiteId();
+const gaId = gaMeasurementId();
+const lang = langOf(Astro.url.pathname);
+const boot = `(function () {
+  var host = location.hostname, domain = ${JSON.stringify(ANALYTICS.domain)};
+  if (host !== domain && host !== 'www.' + domain) return;
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=${gaId}';
+  document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  window.gtag('js', new Date());
+  window.gtag('config', '${gaId}', { content_group: '${lang}', allow_google_signals: false, allow_ad_personalization_signals: false });
+})();`;
 ---
 
-{websiteId && <script is:inline defer src="https://cloud.umami.is/script.js" data-website-id={websiteId} data-domains={ANALYTICS.domain}></script>}
-{websiteId && (
+{gaId && <script is:inline set:html={boot} />}
+{gaId && (
   <script>
-    // One delegated listener reuses the existing data-cta metadata (Phase
-    // 10) instead of adding a parallel tracking attribute to every CTA —
-    // see docs/analytics.md for the event taxonomy.
+    // One delegated listener reuses the data-cta attribute every button
+    // already carries, instead of a tracking attribute per button. See
+    // docs/analytics.md for the event list.
     document.addEventListener('click', (event) => {
       const el = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-cta]') : null;
       if (!el) return;
-      window.umami?.track('cta_click', { cta: el.dataset.cta ?? '', path: location.pathname });
+      window.gtag?.('event', 'cta_click', { cta: el.dataset.cta ?? '' });
     });
   </script>
 )}
