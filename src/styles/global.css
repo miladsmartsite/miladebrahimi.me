@@ -552,3 +552,28 @@
     margin-top: 0.6rem !important;
   }
 }
+
+/*
+ * Roadmap 49: the Balance Wheel's shape draws itself in once, the first
+ * time it appears. Only for people who haven't asked for reduced motion;
+ * it uses only stroke and opacity, so nothing moves or reflows.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .wheel-draw {
+    stroke-dasharray: 1;
+    animation: wheel-draw 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+  }
+  @keyframes wheel-draw {
+    from {
+      stroke-dashoffset: 1;
+      fill-opacity: 0;
+    }
+    60% {
+      fill-opacity: 0;
+    }
+    to {
+      stroke-dashoffset: 0;
+      fill-opacity: 1;
+    }
+  }
+}

@@ -31,14 +31,17 @@ const input = 'min-h-12 w-full border-0 border-b-2 border-line bg-transparent px
   <div class="worksheet on-paper bg-paper text-ink">
     <section class="worksheet-page mx-auto max-w-[56rem] px-5 py-12 sm:px-8">
       <form id="goals-form" data-planner={localize('/forty-days/', lang)}>
-        <div class="grid grid-cols-[1fr_2rem_1fr] gap-x-3 sm:gap-x-6">
-          <p class="label border-b-4 border-ink pb-3 text-meta">{t.pain}</p>
-          <span></span>
-          <p class="label border-b-4 border-accent-ink pb-3 text-accent-ink">{t.pleasure}</p>
+        <div class="grid grid-cols-1 gap-x-6 sm:grid-cols-[1fr_2rem_1fr]">
+          <p class="label hidden border-b-4 border-ink pb-3 text-meta sm:block">{t.pain}</p>
+          <span class="hidden sm:block"></span>
+          <p class="label hidden border-b-4 border-accent-ink pb-3 text-accent-ink sm:block">{t.pleasure}</p>
           {Array.from({ length: ROWS }, (_, i) => (
             <>
+              <!-- On phones each row stacks: pain, arrow down, pleasure, each with its own label. -->
+              <span class="label mt-6 text-meta sm:hidden" data-row={i} hidden={i > 2} aria-hidden="true">{t.pain}</span>
               <input name={`pain${i}`} aria-label={`${t.pain} ${n(i + 1)}`} maxlength="80" placeholder={i === 0 ? t.painHint : ''} class:list={[input, 'pain']} data-row={i} hidden={i > 2} />
-              <span class="flip-rtl self-center text-center text-xl text-accent-ink" data-row={i} hidden={i > 2} aria-hidden="true">→</span>
+              <span class="self-center py-1 text-center text-xl text-accent-ink" data-row={i} hidden={i > 2} aria-hidden="true"><span class="inline-block rotate-90 sm:rotate-0 sm:rtl:-scale-x-100">→</span></span>
+              <span class="label text-accent-ink sm:hidden" data-row={i} hidden={i > 2} aria-hidden="true">{t.pleasure}</span>
               <input name={`pleasure${i}`} aria-label={`${t.pleasure} ${n(i + 1)}`} maxlength="80" placeholder={i === 0 ? t.pleasureHint : ''} class:list={[input, 'font-display font-bold']} data-row={i} hidden={i > 2} />
             </>
           ))}

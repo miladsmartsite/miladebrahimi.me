@@ -40,7 +40,7 @@ const shape = scores ? scores.map((s, i) => pt(i, (R * s) / 10).join(',')).join(
       return <line x2={x} y2={y} />;
     })}
   </g>
-  {scores && <polygon points={shape} fill={dark ? 'rgba(196,154,90,.14)' : 'rgba(154,107,42,.12)'} stroke={accent} stroke-width="1.1" stroke-linejoin="round" />}
+  {scores && <polygon class="wheel-draw" pathLength="1" points={shape} fill={dark ? 'rgba(196,154,90,.14)' : 'rgba(154,107,42,.12)'} stroke={accent} stroke-width="1.1" stroke-linejoin="round" />}
   {scores && scores.map((s, i) => {
     const [x, y] = pt(i, (R * s) / 10);
     return <circle cx={x} cy={y} r="1.5" fill={accent} />;
