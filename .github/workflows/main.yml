@@ -71,6 +71,11 @@ jobs:
       - name: Test
         run: npm test
 
+      # Warns (never fails) when an English article or case study changed
+      # after it was translated, so the Persian/Arabic versions get updated.
+      - name: Check translations are up to date
+        run: npm run translations:status
+
       # The GA4 measurement id can also be set as a repository variable
       # (Settings → Secrets and variables → Actions → Variables); when set it
       # overrides ANALYTICS.gaMeasurementId in src/lib/site.ts. It is public.
@@ -89,6 +94,10 @@ jobs:
       # counterparts, the right lang/dir, and hreflang links.
       - name: Check the three languages line up
         run: npm run check:dist
+
+      # Every internal link, image and #anchor points to something real.
+      - name: Check internal links
+        run: npm run check:links
 
       # Last line of defence on the site's side: the build must never contain
       # a top-level entry with a protected platform's name, nor host config

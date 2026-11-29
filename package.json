@@ -14,7 +14,10 @@
     "check:dist": "node scripts/check-dist.mjs",
     "copy:snapshot": "node --experimental-strip-types scripts/copy-snapshot.ts",
     "og": "node scripts/og-images.mjs",
-    "diagrams": "node scripts/article-diagrams.mjs"
+    "diagrams": "node scripts/article-diagrams.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "translations:status": "node scripts/translation-status.mjs",
+    "translations:mark": "node scripts/translation-status.mjs --mark"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
