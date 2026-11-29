@@ -33,6 +33,8 @@ type Wheel = {
   youtube: string;
   footnote: [string, string, string];
   summary: { same: string; spread: string; separator: string };
+  /** Roadmap 1 and 2: the image of your wheel and the share link. */
+  card: { download: string; share: string; copied: string; title: string; average: string; footer: string; shareText: string };
 };
 
 export const WHEEL_COPY: Record<Lang, Wheel> = {
@@ -72,6 +74,15 @@ export const WHEEL_COPY: Record<Lang, Wheel> = {
       spread: 'Average {avg}/10. Lowest: {lowest} ({min}/10). Spread: {spread} points.',
       separator: ', ',
     },
+    card: {
+      download: 'Download my wheel (image)',
+      share: 'Share my wheel',
+      copied: 'Link copied',
+      title: 'My Balance Wheel',
+      average: 'Average',
+      footer: 'Rate your life: miladebrahimi.me/balance-wheel',
+      shareText: 'My Balance Wheel. Rate your life in 8 numbers:',
+    },
   },
   fa: {
     title: 'چرخ تعادل · زندگی‌ات را آنلاین نمره بده',
@@ -109,6 +120,15 @@ export const WHEEL_COPY: Record<Lang, Wheel> = {
       spread: 'میانگین {avg} از ۱۰. کمترین: {lowest} ({min} از ۱۰). فاصلهٔ بیشترین و کمترین: {spread} نمره.',
       separator: '، ',
     },
+    card: {
+      download: 'دانلود تصویر چرخ من',
+      share: 'اشتراک چرخ من',
+      copied: 'لینک کپی شد',
+      title: 'چرخ تعادل من',
+      average: 'میانگین',
+      footer: 'چرخ خودت را بسنج: miladebrahimi.me/fa/balance-wheel',
+      shareText: 'چرخ تعادل من. به زندگی‌ات با ۸ عدد نمره بده:',
+    },
   },
   ar: {
     title: 'عجلة التوازن · قيّم حياتك أونلاين',
@@ -145,6 +165,15 @@ export const WHEEL_COPY: Record<Lang, Wheel> = {
       same: 'جميع المجالات الثمانية عند {min} من ١٠. المتوسط {avg}. كن صادقًا: هل كل المجالات متساوية حقًا؟',
       spread: 'المتوسط {avg} من ١٠. الأدنى: {lowest} ({min} من ١٠). الفرق بين الأعلى والأدنى: {spread} نقاط.',
       separator: '، ',
+    },
+    card: {
+      download: 'تنزيل صورة عجلتي',
+      share: 'شارك عجلتي',
+      copied: 'تم نسخ الرابط',
+      title: 'عجلة التوازن الخاصة بي',
+      average: 'المتوسط',
+      footer: 'قيّم حياتك: miladebrahimi.me/ar/balance-wheel',
+      shareText: 'عجلة التوازن الخاصة بي. قيّم حياتك في ٨ أرقام:',
     },
   },
 };

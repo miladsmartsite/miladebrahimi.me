@@ -33,6 +33,7 @@ const scriptData = {
   'data-same': t.summary.same,
   'data-spread': t.summary.spread,
   'data-sep': t.summary.separator,
+  'data-card': JSON.stringify(t.card),
 };
 ---
 
@@ -73,6 +74,11 @@ const scriptData = {
             <p id="wheel-summary" class="mt-5 text-center text-body" aria-live="polite">
               {t.initial}
             </p>
+            <div class="mt-6 flex flex-wrap justify-center gap-3" data-wheel-actions hidden>
+              <button type="button" id="wheel-image" data-cta="wheel-image" class="label min-h-11 border-2 border-ink bg-ink px-4 text-paper hover:border-accent-ink hover:bg-accent-ink">{t.card.download}</button>
+              <button type="button" id="wheel-share" data-cta="wheel-share" class="label min-h-11 border-2 border-ink px-4 text-ink hover:border-accent-ink hover:text-accent-ink">{t.card.share}</button>
+            </div>
+            <p id="wheel-share-status" class="mt-2 min-h-6 text-center text-sm text-meta" aria-live="polite"></p>
           </div>
           <p class="mt-4 text-sm text-meta">
             {t.deviation}
@@ -220,8 +226,151 @@ const scriptData = {
     save(scores);
   }
 
-  const saved = load();
+  // A shared link (?s=7-5-6-8-3-6-7-5) shows that wheel; otherwise the last one on this device.
+  const SCORE_RE = /^(10|[1-9])(-(10|[1-9])){7}$/;
+  const shared = new URLSearchParams(location.search).get('s');
+  const saved = shared && SCORE_RE.test(shared) ? shared.split('-').map(Number) : load();
   if (saved) saved.forEach((s, i) => (inputs[i].value = String(s)));
+
+  // Roadmap 1 and 2: the wheel as an image (1080×1350, for a post or a story) and a share link.
+  const CARD = JSON.parse(form.dataset.card ?? '{}');
+  const scoresNow = () => inputs.map((i) => Number(i.value));
+  const shareUrl = () => `${location.origin}${location.pathname}?s=${scoresNow().join('-')}`;
+  const status = document.getElementById('wheel-share-status')!;
+  document.querySelector<HTMLElement>('[data-wheel-actions]')!.hidden = false;
+
+  document.getElementById('wheel-share')!.addEventListener('click', async () => {
+    const url = shareUrl();
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: CARD.title, text: CARD.shareText, url });
+        return;
+      } catch {
+        /* closed or not allowed: fall back to copying */
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      status.textContent = CARD.copied;
+    } catch {
+      status.textContent = url;
+    }
+  });
+
+  /** Draws the visitor's wheel on a 1080×1350 canvas in the page's language. */
+  async function wheelImage(scores: number[]): Promise<HTMLCanvasElement> {
+    const W = 1080;
+    const H = 1350;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d')!;
+    const css = getComputedStyle(document.documentElement);
+    const display = css.getPropertyValue('--font-display').trim() || 'sans-serif';
+    const body = css.getPropertyValue('--font-body').trim() || 'sans-serif';
+    await document.fonts.ready;
+    const PAPER = '#F4EFE6';
+    const MUTED = '#a8a196';
+    const ACCENT = '#C49A5A';
+    ctx.fillStyle = '#141414';
+    ctx.fillRect(0, 0, W, H);
+    ctx.direction = LATIN ? 'ltr' : 'rtl';
+    ctx.textAlign = 'center';
+
+    // Title and date
+    ctx.fillStyle = PAPER;
+    ctx.font = `800 64px ${display}`;
+    ctx.fillText(CARD.title, W / 2, 150);
+    ctx.fillStyle = ACCENT;
+    ctx.fillRect(W / 2 - 50, 182, 100, 6);
+    ctx.fillStyle = MUTED;
+    ctx.font = `500 28px ${body}`;
+    const locale = LANG === 'fa' ? 'fa-IR-u-ca-gregory' : LANG === 'ar' ? 'ar-OM-u-ca-gregory-nu-arab' : 'en-GB';
+    ctx.fillText(new Date().toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }), W / 2, 232);
+
+    // Rings, spokes and the shape
+    const cx = W / 2;
+    const cy = 705;
+    const r = 285;
+    const p = (i: number, rr: number) => [cx + rr * Math.cos(angle(i)), cy + rr * Math.sin(angle(i))];
+    ctx.strokeStyle = 'rgba(244,239,230,.13)';
+    ctx.lineWidth = 2;
+    for (const k of [2, 4, 6, 8, 10]) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, (r * k) / 10, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(244,239,230,.3)';
+    AREAS.forEach((_, i) => {
+      const [x, y] = p(i, r);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    });
+    ctx.beginPath();
+    scores.forEach((s, i) => {
+      const [x, y] = p(i, (r * s) / 10);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(196,154,90,.2)';
+    ctx.fill();
+    ctx.strokeStyle = ACCENT;
+    ctx.lineWidth = 6;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    ctx.fillStyle = ACCENT;
+    scores.forEach((s, i) => {
+      const [x, y] = p(i, (r * s) / 10);
+      ctx.beginPath();
+      ctx.arc(x, y, 9, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Area names with their scores
+    AREAS.forEach((area, i) => {
+      const c = Math.cos(angle(i));
+      const s = Math.sin(angle(i));
+      const [x, y] = p(i, r + 42);
+      ctx.textAlign = c > 0.3 ? 'left' : c < -0.3 ? 'right' : 'center';
+      const dy = s > 0.5 ? 34 : s < -0.5 ? -40 : -6;
+      ctx.fillStyle = PAPER;
+      ctx.font = `700 30px ${LATIN ? body : display}`;
+      ctx.fillText(LATIN ? area.toUpperCase() : area, x, y + dy);
+      ctx.fillStyle = ACCENT;
+      ctx.font = `800 34px ${display}`;
+      ctx.fillText(num(scores[i]), x, y + dy + 40);
+    });
+
+    // Average and the site
+    const avg = (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = PAPER;
+    ctx.font = `800 44px ${display}`;
+    ctx.fillText(`${CARD.average}: ${num(avg)} / ${num(10)}`, W / 2, 1200);
+    ctx.fillStyle = MUTED;
+    ctx.font = `500 28px ${body}`;
+    ctx.fillText(CARD.footer, W / 2, 1290);
+    return canvas;
+  }
+
+  document.getElementById('wheel-image')!.addEventListener('click', async () => {
+    const canvas = await wheelImage(scoresNow());
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'my-balance-wheel.png';
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }, 'image/png');
+  });
+  // For checking the image in tests: window.__wheelImage(scores) → data URL.
+  (window as unknown as { __wheelImage?: (s: number[]) => Promise<string> }).__wheelImage = async (s) => (await wheelImage(s)).toDataURL('image/png');
   inputs.forEach((i) => i.addEventListener('input', draw));
   document.getElementById('wheel-reset')!.addEventListener('click', () => {
     inputs.forEach((i) => (i.value = '5'));
