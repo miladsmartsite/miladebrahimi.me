@@ -15,7 +15,7 @@ export const LANGS: Record<Lang, { dir: 'ltr' | 'rtl'; label: string; short: str
 export const LANG_ORDER: Lang[] = ['en', 'fa', 'ar'];
 
 /** English paths that have fa and ar versions. Add a path here when its pages ship. */
-export const TRANSLATED = ['/', '/about/', '/about/resume/', '/coaching/', '/books/', '/contact/', '/newsletter/', '/privacy/'] as const;
+export const TRANSLATED = ['/', '/about/', '/about/resume/', '/balance-wheel/', '/books/', '/coaching/', '/contact/', '/ideas/', '/newsletter/', '/privacy/', '/videos/'] as const;
 
 export function isTranslated(path: string): boolean {
   return (TRANSLATED as readonly string[]).includes(normalize(path));

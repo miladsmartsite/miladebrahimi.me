@@ -1,0 +1,94 @@
+---
+/**
+ * /ideas, shared by English, /fa/ and /ar/: every published article, grouped
+ * by topic (the three pillars, then Business). Same publication rule as
+ * everywhere else (getPublishedArticles): drafts, placeholders and
+ * not-yet-due articles never appear. The articles are English; on
+ * Persian/Arabic pages the rows render left to right under a short note and
+ * link to the English article. Copy in src/i18n/lists.ts.
+ */
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHero from '@components/PageHero.astro';
+import IdeaRow from '@components/IdeaRow.astro';
+import Button from '@components/Button.astro';
+import SignupForm from '@components/SignupForm.astro';
+import { getPublishedArticles } from '@lib/articles';
+import { SITE, TOPICS } from '@lib/site';
+import { IDEAS_COPY } from '../../i18n/lists';
+import { digits, localize, type Lang } from '../../i18n/locales';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = IDEAS_COPY[lang];
+const enBlock = lang === 'en' ? {} : { lang: 'en', dir: 'ltr' };
+
+const articles = await getPublishedArticles();
+const groups = TOPICS.map((topic, i) => ({
+  ...topic,
+  title: t.topics[i].title,
+  line: t.topics[i].line,
+  articles: articles.filter((a) => a.data.category === topic.title),
+}));
+
+const breadcrumbSchema = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: t.home, item: lang === 'en' ? SITE.url : new URL(localize('/', lang), SITE.url).toString() },
+    { '@type': 'ListItem', position: 2, name: t.title, item: new URL(localize('/ideas/', lang), SITE.url).toString() },
+  ],
+};
+---
+
+<BaseLayout title={t.title} description={t.description} lang={lang} structuredData={breadcrumbSchema}>
+  <PageHero kicker={t.kicker} title={t.heading} subtitle={t.subtitle}>
+    <nav aria-label={t.topicsLabel} class="mt-10">
+      <ul class="flex flex-wrap gap-2">
+        {groups.map((g) => (
+          <li>
+            <a href={`#${g.slug}`} class="label flex min-h-11 items-center gap-2 border border-on-dark-line px-4 text-paper transition-colors hover:border-accent hover:text-accent">
+              {g.title}<span class="text-on-dark-muted">{digits(String(g.articles.length), lang)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    {t.note && <p class="mt-6 text-sm text-on-dark-muted">{t.note}</p>}
+  </PageHero>
+
+  <div class="on-paper bg-paper text-ink">
+    <div class="mx-auto max-w-(--container-content) px-5 py-6 sm:px-8 lg:py-10">
+      {groups.map((group) => (
+        <section id={group.slug} class="scroll-mt-24 py-10 lg:py-14">
+          <div class="flex flex-col gap-2 border-b-2 border-ink pb-5 sm:flex-row sm:items-end sm:justify-between">
+            <h2 class="font-display text-[2rem] leading-none font-extrabold tracking-[-0.04em] sm:text-4xl">{group.title}</h2>
+            <p class="text-meta">{group.line}</p>
+          </div>
+          {group.articles.length > 0 ? (
+            <div class="divide-y divide-line" {...enBlock}>
+              {group.articles.map((article) => <IdeaRow article={article} />)}
+            </div>
+          ) : (
+            <p class="py-7 text-body">
+              {t.empty(group.title)}<a href={localize('/videos/', lang)} class="font-semibold text-accent-ink underline decoration-2 underline-offset-4">{t.watch}</a>.
+            </p>
+          )}
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <section class="bg-ink text-paper">
+    <div class="mx-auto grid max-w-(--container-content) items-end gap-8 px-5 py-16 sm:px-8 md:grid-cols-2">
+      <h2 class="font-display text-3xl leading-[1.05] font-extrabold tracking-[-0.04em] sm:text-4xl">{t.bottom}</h2>
+      <SignupForm source="ideas" cta={t.cta} lang={lang}>
+        <div class="flex flex-wrap gap-3">
+          <Button href="/start/" arrow data-cta="ideas-worksheet">{t.worksheet}</Button>
+          <Button href="/rss.xml" variant="secondary" data-cta="ideas-rss">{t.rss}</Button>
+        </div>
+      </SignupForm>
+    </div>
+  </section>
+</BaseLayout>

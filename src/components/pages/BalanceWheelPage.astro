@@ -1,0 +1,231 @@
+---
+/**
+ * /balance-wheel, shared by English, /fa/ and /ar/: the quick Balance Wheel
+ * from Self-Coaching Blueprint, online. Same eight areas and the same
+ * wording as the free worksheet (book pp. 49–59, 67, 94); copy in
+ * src/i18n/wheel.ts. Scores never leave the visitor's browser: they are kept
+ * in localStorage only so the wheel is still there on a return visit (one
+ * store for all languages: the areas are the same). Without JavaScript the
+ * page still explains the method and links to the printable worksheet.
+ */
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHero from '@components/PageHero.astro';
+import Button from '@components/Button.astro';
+import { WORKSHEET, ME_COACH, YOUTUBE } from '@lib/site';
+import { WHEEL_COPY } from '../../i18n/wheel';
+import { HOME_COPY } from '../../i18n/home';
+import { COACHING_COPY } from '../../i18n/coaching';
+import { digits, type Lang } from '../../i18n/locales';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = WHEEL_COPY[lang];
+const en = lang === 'en';
+const n = (s: string | number) => digits(String(s), lang);
+const areaNames: readonly string[] = en ? WORKSHEET.areas : HOME_COPY[lang].wheelAreas;
+// What the page script needs to write the summary in this language.
+const scriptData = {
+  'data-lang': lang,
+  'data-areas': JSON.stringify(areaNames),
+  'data-same': t.summary.same,
+  'data-spread': t.summary.spread,
+  'data-sep': t.summary.separator,
+};
+---
+
+<BaseLayout title={t.title} description={t.description} lang={lang}>
+  <PageHero kicker={t.kicker} title={t.heading} subtitle={t.subtitle} />
+
+  <section class="on-paper bg-paper text-ink">
+    <div class="mx-auto grid max-w-(--container-wide) gap-12 px-5 py-14 sm:px-8 lg:grid-cols-12 lg:gap-14 lg:py-20">
+      <form id="wheel-form" class="lg:col-span-6" aria-describedby="wheel-help" {...scriptData}>
+        <p id="wheel-help" class="label text-accent-ink">{t.step1}</p>
+        <ul class="mt-5 border-t-2 border-ink">
+          {WORKSHEET.areas.map((area, i) => (
+            <li class="border-b border-line py-4">
+              <div class="flex items-baseline justify-between gap-4">
+                <label for={`area-${i}`} class="font-display text-lg font-extrabold tracking-[-0.02em]">
+                  {areaNames[i]}{t.hints[area] && <span class="ms-2 text-sm font-normal text-meta">{t.hints[area]}</span>}
+                </label>
+                <output id={`out-${i}`} for={`area-${i}`} class="font-display text-2xl font-extrabold text-accent-ink tabular-nums">{n(5)}</output>
+              </div>
+              <input id={`area-${i}`} name={area} type="range" min="1" max="10" step="1" value="5" class="wheel-range mt-3 w-full" />
+            </li>
+          ))}
+        </ul>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <button type="button" id="wheel-reset" class="label min-h-11 border-2 border-ink px-4 text-ink hover:border-accent-ink hover:text-accent-ink">{t.reset}</button>
+        </div>
+      </form>
+
+      <div class="lg:col-span-6">
+        <div class="lg:sticky lg:top-24">
+          <p class="label text-accent-ink">{t.step2}</p>
+          <div class="mt-5 border border-line bg-paper-dim p-5 sm:p-8">
+            <svg id="wheel-svg" viewBox="-84 -60 168 120" class="mx-auto block w-full max-w-md" role="img" aria-labelledby="wheel-summary">
+              <g id="wheel-grid"></g>
+              <polygon id="wheel-shape" fill="rgba(154,107,42,.14)" stroke="#9A6B2A" stroke-width="1.1" stroke-linejoin="round"></polygon>
+              <g id="wheel-dots"></g>
+            </svg>
+            <p id="wheel-summary" class="mt-5 text-center text-body" aria-live="polite">
+              {t.initial}
+            </p>
+          </div>
+          <p class="mt-4 text-sm text-meta">
+            {t.deviation}
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-ink text-paper">
+    <div class="mx-auto max-w-(--container-wide) px-5 py-16 sm:px-8 lg:py-20">
+      <p class="label text-accent">{t.step3}</p>
+      <h2 class="mt-4 font-display text-[2.2rem] leading-[1.04] font-extrabold tracking-[-0.04em] sm:text-5xl">{t.pick[0]}<span class="accent-u">{t.pick[1]}</span></h2>
+      <p class="mt-4 max-w-2xl text-lg text-on-dark-muted">{t.intro}</p>
+      <ol class="mt-10 grid border-t border-on-dark-line md:grid-cols-3">
+        {t.patterns.map((p, i) => (
+          <li class:list={['py-7 md:pe-8', i > 0 ? 'border-t border-on-dark-line md:border-t-0 md:border-s md:ps-8' : '']}>
+            <p class="label text-accent">{t.pattern} {n(i + 1)} · {p.name}</p>
+            <p class="mt-3 font-display text-xl leading-snug font-bold tracking-[-0.015em]">{p.question}</p>
+          </li>
+        ))}
+      </ol>
+
+      <div class="mt-14 grid gap-10 border-t border-on-dark-line pt-12 md:grid-cols-2">
+        <div>
+          <p class="label text-accent">{t.then}</p>
+          <p class="mt-3 font-display text-2xl font-extrabold tracking-[-0.025em]">{t.twoQuestions}</p>
+          <ol class="mt-4 space-y-2 text-on-dark-muted">
+            {t.questions.map((q, i) => <li>{n(i + 1)}. {q}</li>)}
+          </ol>
+          <p class="mt-4 text-sm text-on-dark-muted">{t.tracker}</p>
+        </div>
+        <div class="flex flex-col items-start gap-3 md:items-end md:justify-end">
+          <Button href={WORKSHEET.a4} download arrow data-cta="wheel-download">{t.download}</Button>
+          <Button href={en ? ME_COACH.url : COACHING_COPY[lang].app.url} variant="secondary" data-cta="wheel-mecoach">{t.mecoach}</Button>
+          <Button href={YOUTUBE.subscribeUrl} external variant="ghost" arrow data-cta="wheel-subscribe">{t.youtube}</Button>
+        </div>
+      </div>
+      <p class="mt-12 text-sm text-on-dark-muted">
+        {t.footnote[0]}<em>{t.footnote[1]}</em>{t.footnote[2]}
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .wheel-range {
+    accent-color: var(--color-accent-ink);
+    height: 2.75rem;
+    cursor: pointer;
+  }
+</style>
+
+<script>
+  // Language data from the form (see scriptData): area names and summary sentences.
+  const form = document.getElementById('wheel-form')!;
+  const LANG = form.dataset.lang ?? 'en';
+  const LATIN = LANG === 'en';
+  const AREAS: string[] = JSON.parse(form.dataset.areas ?? '[]');
+  const DIGITS = LANG === 'fa' ? '۰۱۲۳۴۵۶۷۸۹' : LANG === 'ar' ? '٠١٢٣٤٥٦٧٨٩' : '';
+  // Persian/Arabic digits and decimal separator on translated pages.
+  const num = (v: number | string) => (LATIN ? String(v) : String(v).replace(/[0-9]/g, (d) => DIGITS[Number(d)]).replace('.', '٫'));
+  const fill = (template: string, values: Record<string, string>) => template.replace(/\{(\w+)\}/g, (_, k) => values[k] ?? '');
+  const KEY = 'balance-wheel-v1';
+  const R = 45;
+  const NS = 'http://www.w3.org/2000/svg';
+  const angle = (i: number) => -Math.PI / 2 + (i * Math.PI) / 4;
+  const pt = (i: number, r: number) => [r * Math.cos(angle(i)), r * Math.sin(angle(i))];
+
+  const inputs = AREAS.map((_, i) => document.getElementById(`area-${i}`) as HTMLInputElement);
+  const outputs = AREAS.map((_, i) => document.getElementById(`out-${i}`) as HTMLOutputElement);
+  const shape = document.getElementById('wheel-shape')!;
+  const dots = document.getElementById('wheel-dots')!;
+  const summary = document.getElementById('wheel-summary')!;
+
+  // Static grid: rings 2..10, spokes, labels (same geometry as BalanceWheel.astro).
+  const grid = document.getElementById('wheel-grid')!;
+  const el = (tag: string, attrs: Record<string, string | number>, text?: string) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+    if (text) e.textContent = text;
+    return e;
+  };
+  for (const k of [2, 4, 6, 8, 10]) grid.append(el('circle', { r: (R * k) / 10, fill: 'none', stroke: 'rgba(20,20,20,.12)', 'stroke-width': 0.4 }));
+  AREAS.forEach((area, i) => {
+    const [x, y] = pt(i, R);
+    grid.append(el('line', { x2: x.toFixed(2), y2: y.toFixed(2), stroke: 'rgba(20,20,20,.35)', 'stroke-width': 0.4 }));
+    const c = Math.cos(angle(i));
+    const s = Math.sin(angle(i));
+    const r = R + 5;
+    grid.append(
+      el(
+        'text',
+        {
+          x: (r * c).toFixed(2),
+          y: (r * s + (s > 0.5 ? 3.5 : s < -0.5 ? -0.5 : 1.5)).toFixed(2),
+          'text-anchor': c > 0.3 ? 'start' : c < -0.3 ? 'end' : 'middle',
+          'font-family': LATIN ? 'Inter, sans-serif' : 'Vazirmatn Variable, Tahoma, sans-serif',
+          'font-weight': 600,
+          'font-size': LATIN ? 4.3 : 4.8,
+          'letter-spacing': LATIN ? 0.5 : 0,
+          fill: '#6b665e',
+        },
+        LATIN ? area.toUpperCase() : area,
+      ),
+    );
+  });
+  grid.append(el('circle', { r: 1.2, fill: '#9A6B2A' }));
+
+  function load(): number[] | null {
+    try {
+      const v = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+      return Array.isArray(v) && v.length === 8 && v.every((n) => Number.isInteger(n) && n >= 1 && n <= 10) ? v : null;
+    } catch {
+      return null;
+    }
+  }
+  function save(scores: number[]) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(scores));
+    } catch {
+      /* private mode or storage blocked: the wheel still works */
+    }
+  }
+
+  function draw() {
+    const scores = inputs.map((i) => Number(i.value));
+    scores.forEach((s, i) => (outputs[i].textContent = num(s)));
+    shape.setAttribute('points', scores.map((s, i) => pt(i, (R * s) / 10).map((n) => n.toFixed(2)).join(',')).join(' '));
+    dots.replaceChildren(...scores.map((s, i) => {
+      const [x, y] = pt(i, (R * s) / 10);
+      return el('circle', { cx: x.toFixed(2), cy: y.toFixed(2), r: 1.5, fill: '#9A6B2A' });
+    }));
+    const min = Math.min(...scores);
+    const max = Math.max(...scores);
+    const lowest = AREAS.filter((_, i) => scores[i] === min);
+    const avg = (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1);
+    summary.textContent = fill(min === max ? form.dataset.same! : form.dataset.spread!, {
+      min: num(min),
+      max: num(max),
+      avg: num(avg),
+      lowest: lowest.join(form.dataset.sep ?? ', '),
+      spread: num(max - min),
+    });
+    save(scores);
+  }
+
+  const saved = load();
+  if (saved) saved.forEach((s, i) => (inputs[i].value = String(s)));
+  inputs.forEach((i) => i.addEventListener('input', draw));
+  document.getElementById('wheel-reset')!.addEventListener('click', () => {
+    inputs.forEach((i) => (i.value = '5'));
+    draw();
+  });
+  draw();
+</script>
