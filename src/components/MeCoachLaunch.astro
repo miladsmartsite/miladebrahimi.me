@@ -1,14 +1,16 @@
 ---
 /**
- * The ME.Coach launch section. Renders nothing before ME_COACH_LAUNCH.date
- * (evaluated at build time; the hourly scheduled build switches it on), then
- * shows on the homepage and /coaching. With a gift link it speaks to the
+ * The ME.Coach launch section, on the homepage and /coaching. Before
+ * ME_COACH_LAUNCH.date it is a slim countdown bar (roadmap 6): the number of
+ * days is set at build time and kept exact in the browser by a tiny script.
+ * From the launch date on (the hourly scheduled build switches it) it is
+ * the full launch section. With a gift link it speaks to the
  * YouTube audience; without one it offers the normal 7-day trial. Persian
  * and Arabic pages link to ME.Coach's own Persian/Arabic sales pages.
  */
 import Button from '@components/Button.astro';
 import { ME_COACH, ME_COACH_LAUNCH, isMeCoachLaunched } from '@lib/site';
-import type { Lang } from '../i18n/locales';
+import { digits, type Lang } from '../i18n/locales';
 
 interface Props {
   source: string;
@@ -18,6 +20,16 @@ interface Props {
 const { source, lang = 'en' } = Astro.props;
 const launched = isMeCoachLaunched();
 const gift = ME_COACH_LAUNCH.giftUrl.length > 0;
+const launchAt = new Date(ME_COACH_LAUNCH.date);
+const daysLeft = Math.max(0, Math.ceil((launchAt.getTime() - Date.now()) / 86_400_000));
+
+// Before the launch: the countdown bar. {n} is the number of days.
+const SOON = {
+  en: { kicker: 'Coming soon', text: 'ME.Coach launches on 1 January 2027.', days: '{n} days to go', oneDay: '1 day to go', today: 'Launching today', cta: 'See ME.Coach' },
+  fa: { kicker: 'به‌زودی', text: 'ME.Coach روز ۱ ژانویهٔ ۲۰۲۷ (۱۱ دی ۱۴۰۵) راه می‌افتد.', days: '{n} روز مانده', oneDay: '۱ روز مانده', today: 'امروز راه می‌افتد', cta: 'آشنایی با ME.Coach' },
+  ar: { kicker: 'قريبًا', text: 'ينطلق ME.Coach في ١ يناير ٢٠٢٧.', days: 'الأيام المتبقية: {n}', oneDay: 'يوم واحد متبقٍّ', today: 'ينطلق اليوم', cta: 'تعرّف على ME.Coach' },
+}[lang];
+const countText = (n: number) => (n <= 0 ? SOON.today : n === 1 ? SOON.oneDay : SOON.days.replace('{n}', digits(String(n), lang)));
 
 const COPY = {
   en: {
@@ -45,6 +57,40 @@ const COPY = {
 
 const href = gift ? ME_COACH_LAUNCH.giftUrl : COPY.page;
 ---
+
+{!launched && (
+  <aside class="border-y border-on-dark-line bg-ink text-paper" aria-label={SOON.kicker}>
+    <div class="mx-auto flex max-w-(--container-wide) flex-wrap items-center gap-x-6 gap-y-3 px-5 py-5 sm:px-8">
+      <p class="label text-accent">{SOON.kicker}</p>
+      <p class="flex-1 text-on-dark-muted">{SOON.text}</p>
+      <p
+        class="font-display text-xl font-extrabold tracking-[-0.02em]"
+        data-launch-countdown={launchAt.toISOString()}
+        data-days={SOON.days}
+        data-one-day={SOON.oneDay}
+        data-today={SOON.today}
+        data-digits={lang}
+      >
+        {countText(daysLeft)}
+      </p>
+      <Button href={COPY.page} variant="secondary" size="small" arrow data-cta={`mecoach-soon-${source}`}>{SOON.cta}</Button>
+    </div>
+  </aside>
+)}
+
+{!launched && (
+  <script>
+    // Keep the day count exact between builds.
+    const FA = '۰۱۲۳۴۵۶۷۸۹';
+    const AR = '٠١٢٣٤٥٦٧٨٩';
+    document.querySelectorAll<HTMLElement>('[data-launch-countdown]').forEach((el) => {
+      const n = Math.max(0, Math.ceil((new Date(el.dataset.launchCountdown!).getTime() - Date.now()) / 86_400_000));
+      const set = el.dataset.digits === 'fa' ? FA : el.dataset.digits === 'ar' ? AR : '';
+      const num = set ? String(n).replace(/[0-9]/g, (d) => set[Number(d)]) : String(n);
+      el.textContent = n <= 0 ? el.dataset.today! : n === 1 ? el.dataset.oneDay! : el.dataset.days!.replace('{n}', num);
+    });
+  </script>
+)}
 
 {launched && (
   <section class="border-y border-accent bg-ink text-paper" aria-labelledby={`mecoach-launch-${source}`}>
