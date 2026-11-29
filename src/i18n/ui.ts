@@ -29,6 +29,7 @@ type UI = {
     workResume: string;
     contact: string;
     privacy: string;
+    search: string;
     email: string;
     place: string;
     tagline: string;
@@ -59,6 +60,7 @@ export const UI: Record<Lang, UI> = {
       workResume: 'Work & resume',
       contact: 'Contact',
       privacy: 'Privacy',
+      search: 'Search',
       email: 'Email',
       place: 'Muscat, Oman',
       tagline: 'Engineer your time · Coach yourself · Live in balance',
@@ -87,6 +89,7 @@ export const UI: Record<Lang, UI> = {
       workResume: 'سوابق و رزومه',
       contact: 'تماس',
       privacy: 'حریم خصوصی',
+      search: 'جستجو',
       email: 'ایمیل',
       place: 'مسقط، عمان',
       tagline: 'زمانت را مهندسی کن · خودت را کوچ کن · در تعادل زندگی کن',
@@ -115,6 +118,7 @@ export const UI: Record<Lang, UI> = {
       workResume: 'الخبرة والسيرة الذاتية',
       contact: 'تواصل',
       privacy: 'الخصوصية',
+      search: 'البحث',
       email: 'البريد الإلكتروني',
       place: 'مسقط، عُمان',
       tagline: 'هندِس وقتك · درّب نفسك · عِش في توازن',

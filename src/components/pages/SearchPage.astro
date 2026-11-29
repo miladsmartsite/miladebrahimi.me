@@ -1,0 +1,67 @@
+---
+/**
+ * /search/, /fa/search/, /ar/search/ (roadmap 34). Pagefind: the index is
+ * built after the site (npm run search, a deploy step) into dist/pagefind/,
+ * one index per page language, and searched entirely in the browser. On
+ * /fa/ the results are Persian pages, on /ar/ Arabic, on /search/ English.
+ * Pagefind's interface brings its own Persian and Arabic wording. ?q=… runs
+ * a search on arrival. Not indexed itself (noindex).
+ */
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHero from '@components/PageHero.astro';
+import { SEARCH_COPY } from '../../i18n/small-pages';
+import type { Lang } from '../../i18n/locales';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = SEARCH_COPY[lang];
+---
+
+<BaseLayout title={t.title} description={t.description} lang={lang} noindex>
+  <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+  <PageHero kicker={t.kicker} title={t.heading} />
+  <section class="on-paper min-h-[50vh] bg-paper text-ink">
+    <div class="mx-auto max-w-(--container-content) px-5 py-12 sm:px-8">
+      <div id="search" data-pagefind-ignore></div>
+      <noscript><p class="text-body">{t.noscript}</p></noscript>
+    </div>
+  </section>
+</BaseLayout>
+
+<style is:global>
+  #search {
+    --pagefind-ui-scale: 1;
+    --pagefind-ui-primary: var(--color-accent-ink);
+    --pagefind-ui-text: var(--color-ink);
+    --pagefind-ui-background: var(--color-paper);
+    --pagefind-ui-border: var(--color-ink);
+    --pagefind-ui-tag: var(--color-paper-dim);
+    --pagefind-ui-border-width: 2px;
+    --pagefind-ui-border-radius: 0;
+    --pagefind-ui-font: var(--font-body);
+  }
+  #search .pagefind-ui__result-link {
+    font-family: var(--font-display);
+    font-weight: 800;
+  }
+  #search mark {
+    background: var(--color-accent-tint);
+    color: inherit;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    var s = document.createElement('script');
+    s.src = '/pagefind/pagefind-ui.js';
+    s.onload = function () {
+      var ui = new PagefindUI({ element: '#search', showSubResults: true, showImages: false, resetStyles: false });
+      var q = new URLSearchParams(location.search).get('q');
+      if (q) ui.triggerSearch(q);
+    };
+    document.head.appendChild(s);
+  })();
+</script>

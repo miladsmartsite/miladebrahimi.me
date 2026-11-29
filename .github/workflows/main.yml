@@ -90,6 +90,10 @@ jobs:
       - name: Make share images
         run: npm run og
 
+      # The site search index (Pagefind), one per language, into dist/pagefind/.
+      - name: Build the search index
+        run: npm run search
+
       # Every Persian/Arabic page has its other-language and English
       # counterparts, the right lang/dir, and hreflang links.
       - name: Check the three languages line up

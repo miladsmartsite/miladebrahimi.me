@@ -17,7 +17,8 @@
     "diagrams": "node scripts/article-diagrams.mjs",
     "check:links": "node scripts/check-links.mjs",
     "translations:status": "node scripts/translation-status.mjs",
-    "translations:mark": "node scripts/translation-status.mjs --mark"
+    "translations:mark": "node scripts/translation-status.mjs --mark",
+    "search": "pagefind --site dist"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
@@ -32,6 +33,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
+    "pagefind": "^1.6.0",
     "typescript": "^6.0.3"
   }
 }

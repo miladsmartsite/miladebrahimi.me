@@ -277,3 +277,30 @@ export const NOT_FOUND_COPY: Record<Lang, NotFound> = {
     worksheet: 'ورقة العمل المجانية',
   },
 };
+
+type Search = { title: string; description: string; kicker: string; heading: string; noscript: string };
+
+/** /search/ (roadmap 34): Pagefind's own interface supplies the field and results text. */
+export const SEARCH_COPY: Record<Lang, Search> = {
+  en: {
+    title: 'Search',
+    description: 'Search the articles, tools and pages on miladebrahimi.me.',
+    kicker: 'Search',
+    heading: 'Find an idea, a tool or a *page.*',
+    noscript: 'Search needs JavaScript. Everything is also linked from the menu and the Ideas page.',
+  },
+  fa: {
+    title: 'جستجو',
+    description: 'جستجو در مقاله‌ها، ابزارها و صفحه‌های miladebrahimi.me.',
+    kicker: 'جستجو',
+    heading: 'یک ایده، یک ابزار یا یک *صفحه* پیدا کن.',
+    noscript: 'جستجو به JavaScript نیاز دارد. همه چیز از منو و صفحهٔ ایده‌ها هم در دسترس است.',
+  },
+  ar: {
+    title: 'البحث',
+    description: 'ابحث في المقالات والأدوات والصفحات على miladebrahimi.me.',
+    kicker: 'البحث',
+    heading: 'اعثر على فكرة أو أداة أو *صفحة.*',
+    noscript: 'يحتاج البحث إلى JavaScript. وكل شيء متاح أيضًا من القائمة وصفحة الأفكار.',
+  },
+};
