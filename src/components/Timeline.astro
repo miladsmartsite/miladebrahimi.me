@@ -14,7 +14,12 @@ const tr = lang === 'en' ? undefined : RESUME_COPY[lang];
 
 function formatRange(start: Date, end?: Date) {
   if (tr) {
-    const month = (d: Date) => d.toLocaleDateString(tr.dateLocale, { year: 'numeric', month: 'long', timeZone: 'UTC' });
+    // "Month year" in that order in every language (some calendars put the year first).
+    const month = (d: Date) => {
+      const parts = new Intl.DateTimeFormat(tr.dateLocale, { year: 'numeric', month: 'long', timeZone: 'UTC' }).formatToParts(d);
+      const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+      return `${get('month')} ${get('year')}`;
+    };
     return `${month(start)}${lang === 'fa' ? ' تا ' : ' – '}${end ? month(end) : tr.present}`;
   }
   const opts: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short' };

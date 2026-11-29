@@ -11,6 +11,7 @@ import BaseLayout from '@layouts/BaseLayout.astro';
 import PageHero from '@components/PageHero.astro';
 import { PLANNER_COPY } from '../../i18n/planner';
 import { digits, localize, type Lang } from '../../i18n/locales';
+import { DATE_LOCALE } from '../../i18n/dates';
 
 interface Props {
   lang?: Lang;
@@ -20,7 +21,7 @@ const { lang = 'en' } = Astro.props;
 const t = PLANNER_COPY[lang];
 const n = (v: number | string) => digits(String(v), lang);
 const SYMBOLS = ['●', '★', '▲', '■', '✓', '♥'];
-const dateLocale = { en: 'en-GB', fa: 'fa-IR-u-ca-gregory', ar: 'ar-OM-u-ca-gregory-nu-arab' }[lang];
+const dateLocale = DATE_LOCALE[lang];
 const scriptData = { 'data-lang': lang, 'data-locale': dateLocale, 'data-planned': t.calendar.planned };
 const inputClass = 'mt-2 min-h-12 w-full border-2 border-ink bg-paper px-3 text-base text-ink';
 ---

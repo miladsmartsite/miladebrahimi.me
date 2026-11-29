@@ -5,6 +5,8 @@
  * names, book titles and tool names stay in English.
  * If the English resume changes, change these two as well.
  */
+import { DATE_LOCALE } from './dates';
+
 type Resume = {
   title: string;
   description: string;
@@ -83,7 +85,7 @@ export const RESUME_COPY: Record<'fa' | 'ar', Resume> = {
     ],
     coreTag: 'اصلی',
     present: 'تاکنون',
-    dateLocale: 'fa-IR-u-ca-gregory',
+    dateLocale: DATE_LOCALE.fa,
     experience: {
       'tathmeer-properties': { role: 'مدیر عملیات کسب‌وکار (دورهٔ آزمایشی)', location: 'مسقط، عمان', summary: 'ساختن گزارش‌دهی یکپارچهٔ عملیات برای سبد پروژه‌های Tathmeer (سیستم Operations Dashboard را ببینید).' },
       'perla-operations': { role: 'مدیر عملیات', location: 'مسقط، عمان', summary: 'انتقال از بازاریابی به عملیات و ساختن Project Operations System، Material Request System و Daily Site Reporting System (بخش سیستم‌ها را ببینید).' },

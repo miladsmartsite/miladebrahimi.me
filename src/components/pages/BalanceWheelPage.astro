@@ -16,6 +16,7 @@ import { WHEEL_COPY } from '../../i18n/wheel';
 import { HOME_COPY } from '../../i18n/home';
 import { COACHING_COPY } from '../../i18n/coaching';
 import { digits, localize, worksheetHref, type Lang } from '../../i18n/locales';
+import { DATE_LOCALE } from '../../i18n/dates';
 
 interface Props {
   lang?: Lang;
@@ -34,6 +35,7 @@ const scriptData = {
   'data-spread': t.summary.spread,
   'data-sep': t.summary.separator,
   'data-card': JSON.stringify(t.card),
+  'data-date-locale': DATE_LOCALE[lang],
 };
 ---
 
@@ -292,7 +294,7 @@ const scriptData = {
     ctx.fillRect(W / 2 - 50, 182, 100, 6);
     ctx.fillStyle = MUTED;
     ctx.font = `500 28px ${body}`;
-    const locale = LANG === 'fa' ? 'fa-IR-u-ca-gregory' : LANG === 'ar' ? 'ar-OM-u-ca-gregory-nu-arab' : 'en-GB';
+    const locale = form.dataset.dateLocale ?? 'en-GB';
     ctx.fillText(new Date().toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }), W / 2, 232);
 
     // Rings, spokes and the shape

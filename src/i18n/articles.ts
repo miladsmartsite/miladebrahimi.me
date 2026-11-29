@@ -5,6 +5,7 @@
  * src/content/articles-i18n/<lang>/<article id>.md.
  */
 import type { Lang } from './locales';
+import { DATE_LOCALE } from './dates';
 
 type ArticleUI = {
   ideas: string;
@@ -76,7 +77,7 @@ export const ARTICLE_UI: Record<Lang, ArticleUI> = {
   fa: {
     ideas: 'ایده‌ها',
     author: 'میلاد ابراهیمی',
-    dateLocale: 'fa-IR-u-ca-gregory',
+    dateLocale: DATE_LOCALE.fa,
     minRead: (m) => `${m} دقیقه مطالعه`,
     contents: 'فهرست',
     tocLabel: 'فهرست مطالب',

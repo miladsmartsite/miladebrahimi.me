@@ -29,7 +29,12 @@ const systems = (await getCollection('projects', ({ data }) => !data.draft)).sor
 const books = (await getCollection('books', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
 const tools = [...new Set(systems.flatMap((s) => s.data.tools))];
 
-const month = (d: Date) => d.toLocaleDateString(t.dateLocale, { year: 'numeric', month: 'long', timeZone: 'UTC' });
+const month = (d: Date) => {
+  // "Month year" in that order in every language (some calendars put the year first).
+  const parts = new Intl.DateTimeFormat(t.dateLocale, { year: 'numeric', month: 'long', timeZone: 'UTC' }).formatToParts(d);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+  return `${get('month')} ${get('year')}`;
+};
 const range = (start: Date, end?: Date) => `${month(start)}${lang === 'fa' ? ' تا ' : ' – '}${end ? month(end) : t.present}`;
 ---
 
