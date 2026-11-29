@@ -37,7 +37,7 @@ const scriptData = {
 };
 ---
 
-<BaseLayout title={t.title} description={t.description} lang={lang}>
+<BaseLayout title={t.title} description={t.description} lang={lang} manifest={`${localize('/balance-wheel/', lang)}manifest.webmanifest`}>
   <PageHero kicker={t.kicker} title={t.heading} subtitle={t.subtitle} />
 
   <section class="on-paper bg-paper text-ink">
@@ -144,6 +144,12 @@ const scriptData = {
   const num = (v: number | string) => (LATIN ? String(v) : String(v).replace(/[0-9]/g, (d) => DIGITS[Number(d)]).replace('.', '٫'));
   const fill = (template: string, values: Record<string, string>) => template.replace(/\{(\w+)\}/g, (_, k) => values[k] ?? '');
   const KEY = 'balance-wheel-v1';
+
+  // Roadmap 44: installable and usable offline. The worker lives in this
+  // page's folder, so it can only ever handle this page.
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register(`${location.pathname.replace(/[^/]*$/, '')}sw.js`, { scope: location.pathname.replace(/[^/]*$/, '') }).catch(() => {});
+  }
   const R = 45;
   const NS = 'http://www.w3.org/2000/svg';
   const angle = (i: number) => -Math.PI / 2 + (i * Math.PI) / 4;

@@ -22,9 +22,11 @@ interface Props {
   lang?: Lang;
   /** Extra JSON-LD (Article/Book/BreadcrumbList/etc.), one object or several. */
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
+  /** A web app manifest for this page (the installable Balance Wheel). */
+  manifest?: string;
 }
 
-const { title, description, image, type, noindex, minimal = false, lang = 'en', structuredData } = Astro.props;
+const { title, description, image, type, noindex, minimal = false, lang = 'en', structuredData, manifest } = Astro.props;
 
 // A translated page lists every language version (hreflang), English as x-default.
 const enPath = englishPath(Astro.url.pathname);
@@ -102,6 +104,7 @@ const jsonLd = {
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#141414" />
+    {manifest && <link rel="manifest" href={manifest} />}
     <link rel="alternate" type="application/rss+xml" title={rssTitle(lang)} href={rssHref(lang)} />
     <meta name="generator" content={Astro.generator} />
     <SEO title={title} description={description} image={image} type={type} noindex={noindex} lang={lang} />
