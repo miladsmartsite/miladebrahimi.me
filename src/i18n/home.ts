@@ -27,6 +27,8 @@ type Home = {
   books: { kicker: string; heading: string; text: string; more: string; languages: Record<string, string> };
   offers: { kicker: string; heading: string; items: { label: string; title: string; description: string; cta: string; href?: string }[] };
   about: { kicker: string; text: string; facts: string; more: string; moreHref: string };
+  /** Roadmap 28: the newest Short under the hero. */
+  today: { today: string; latest: string; watch: string; note?: string };
 };
 
 export const HOME_COPY: Record<Lang, Home> = {
@@ -93,6 +95,7 @@ export const HOME_COPY: Record<Lang, Home> = {
         { label: 'Teams · Muscat, the Gulf, online', title: 'Workshops', description: 'Time engineering and focus workshops for teams and companies, in person or online.', cta: 'Enquire about a workshop' },
       ],
     },
+    today: { today: "Today's idea", latest: 'Latest idea', watch: 'Watch in 30 seconds' },
     about: {
       kicker: 'About',
       text: "Civil engineer by background, coach by calling. For more than ten years I've helped people plan their time, set goals that last and keep their lives in balance.",
@@ -166,6 +169,7 @@ export const HOME_COPY: Record<Lang, Home> = {
         { label: 'تیم‌ها · مسقط، منطقهٔ خلیج فارس، آنلاین', title: 'کارگاه‌ها', description: 'کارگاه‌های مهندسی زمان و تمرکز برای تیم‌ها و شرکت‌ها، حضوری یا آنلاین.', cta: 'درخواست کارگاه' },
       ],
     },
+    today: { today: 'ایدهٔ امروز', latest: 'تازه‌ترین ایده', watch: 'در ۳۰ ثانیه ببین', note: 'به انگلیسی' },
     about: {
       kicker: 'درباره من',
       text: 'مهندس عمران در پیشینه، کوچ از سر علاقه. بیش از ده سال است که به آدم‌ها کمک می‌کنم زمانشان را برنامه‌ریزی کنند، هدف‌هایی بگذارند که ماندگار باشد و زندگی‌شان را در تعادل نگه دارند.',
@@ -239,6 +243,7 @@ export const HOME_COPY: Record<Lang, Home> = {
         { label: 'للفرق · مسقط والخليج وأونلاين', title: 'ورش العمل', description: 'ورش عمل في هندسة الوقت والتركيز للفرق والشركات، حضوريًا أو أونلاين.', cta: 'استفسر عن ورشة عمل' },
       ],
     },
+    today: { today: 'فكرة اليوم', latest: 'أحدث فكرة', watch: 'شاهدها في ٣٠ ثانية', note: 'بالإنجليزية' },
     about: {
       kicker: 'عنّي',
       text: 'مهندس مدني في الأساس، وكوتش بالشغف. منذ أكثر من عشر سنوات أساعد الناس على تخطيط وقتهم، ووضع أهداف تدوم، والحفاظ على توازن حياتهم.',

@@ -43,6 +43,10 @@ const someEnglish = !en && articles.some((a) => !translations[a.id]);
 const videos = await getVideos();
 const latestShorts = videos.filter((v) => v.short).slice(0, 4);
 const latestLong = videos.find((v) => !v.short);
+// Roadmap 28: the newest Short, called "today's" only if it was published today (Muscat).
+const newest = latestShorts[0];
+const muscatDay = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Muscat' });
+const isToday = newest ? muscatDay(newest.published) === muscatDay(new Date()) : false;
 const books = (await getCollection('books', ({ data }) => !data.draft)).sort((a, b) => b.data.order - a.data.order);
 const exampleScores = [7, 5, 6, 8, 4, 6, 7, 5];
 ---
@@ -88,6 +92,19 @@ const exampleScores = [7, 5, 6, 8, 4, 6, 7, 5];
       </dl>
     </div>
   </section>
+
+  {newest && (
+    <a href={newest.url} target="_blank" rel="noopener noreferrer" data-cta="home-today-idea" class="group/today block border-b border-on-dark-line bg-ink text-paper">
+      <div class="mx-auto flex max-w-(--container-wide) items-center gap-5 px-5 py-4 sm:px-8">
+        <img src={newest.thumbnail} alt="" width="480" height="360" loading="lazy" class="aspect-[9/16] w-12 shrink-0 object-cover" />
+        <div class="min-w-0 flex-1">
+          <p class="label text-accent">{isToday ? t.today.today : t.today.latest}{t.today.note && <span class="ms-2 text-on-dark-muted">· {t.today.note}</span>}</p>
+          <p class="mt-1 truncate font-display text-lg font-extrabold tracking-[-0.02em] transition-colors group-hover/today:text-accent" {...enBlock}>{newest.title}</p>
+        </div>
+        <span class="hidden shrink-0 font-semibold text-accent sm:inline">{t.today.watch} <span aria-hidden="true" class="flip-rtl inline-block">→</span></span>
+      </div>
+    </a>
+  )}
 
   <MeCoachLaunch source="home" lang={lang} />
 
