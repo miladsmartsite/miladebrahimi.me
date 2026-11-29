@@ -14,6 +14,8 @@ type Worksheet = {
   intro: string;
   print: string;
   online: [string, string];
+  /** Link to the 40-day plan tool (roadmap 15). */
+  planner: [string, string];
   steps: string[];
   table: { area: string; score: string };
   wheelCaption: string;
@@ -32,6 +34,7 @@ export const WORKSHEET_COPY: Record<Lang, Worksheet> = {
     intro: 'Two pages from Self-Coaching Blueprint. Print them, or save them as a PDF and fill them in on your tablet.',
     print: 'Print or save as PDF',
     online: ['Prefer it online? ', 'Use the online Balance Wheel'],
+    planner: ['Chosen your area? ', 'Make your 40-day plan'],
     steps: [
       'Score each of the eight areas from 1 to 10. There are no wrong answers; the only requirement is honesty with yourself.',
       'Mark each score on its spoke of the wheel and connect the points.',
@@ -60,6 +63,7 @@ export const WORKSHEET_COPY: Record<Lang, Worksheet> = {
     intro: 'دو صفحه از Self‑Coaching Blueprint. چاپشان کن، یا به‌صورت PDF ذخیره کن و روی تبلتت پرشان کن.',
     print: 'چاپ یا ذخیره به‌صورت PDF',
     online: ['آنلاین راحت‌تری؟ ', 'چرخ تعادل آنلاین'],
+    planner: ['حوزه‌ات را انتخاب کردی؟ ', 'برنامهٔ ۴۰ روزه‌ات را بساز'],
     steps: [
       'به هر کدام از هشت حوزه از ۱ تا ۱۰ نمره بده. جواب غلط وجود ندارد؛ تنها شرطش صداقت با خودت است.',
       'هر نمره را روی پرهٔ خودش در چرخ علامت بزن و نقطه‌ها را به هم وصل کن.',
@@ -88,6 +92,7 @@ export const WORKSHEET_COPY: Record<Lang, Worksheet> = {
     intro: 'صفحتان من Self‑Coaching Blueprint. اطبعهما، أو احفظهما PDF واملأهما على جهازك اللوحي.',
     print: 'اطبع أو احفظ PDF',
     online: ['تفضّلها أونلاين؟ ', 'عجلة التوازن أونلاين'],
+    planner: ['اخترت مجالك؟ ', 'اصنع خطتك لأربعين يومًا'],
     steps: [
       'قيّم كل مجال من المجالات الثمانية من ١ إلى ١٠. لا توجد إجابات خاطئة، والشرط الوحيد هو الصدق مع نفسك.',
       'ضع كل درجة على الذراع الخاصة بها في العجلة، ثم صِل النقاط.',

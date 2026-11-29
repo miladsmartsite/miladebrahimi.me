@@ -490,3 +490,65 @@
 :root[lang="ar"] .prose ol > li::before {
   content: counter(prose-ol, arabic-indic);
 }
+
+/*
+ * Printable sheets (the worksheet and the 40-day plan): on screen, paper
+ * pages under a short introduction; printed, only the sheets, one per A4 page.
+ */
+.write-line {
+  height: 2.25rem;
+  border-bottom: 1.5px solid var(--color-line);
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  /* Only the two sheets: no header, footer, introduction or notes. */
+  body > :not(main),
+  main > :not(.worksheet),
+  .no-print {
+    display: none !important;
+  }
+  .worksheet {
+    padding: 0 !important;
+    background: #fff !important;
+  }
+  .worksheet-page {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    break-after: page;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .worksheet-page:last-child {
+    break-after: auto;
+  }
+  /* Each sheet fits one A4 page. */
+  .worksheet-page {
+    font-size: 10.5pt;
+  }
+  .worksheet-page h2 {
+    font-size: 20pt !important;
+  }
+  .worksheet-page h3 {
+    margin-top: 1rem !important;
+  }
+  .worksheet-page .write-line {
+    height: 1.6rem;
+  }
+  .worksheet-page td {
+    padding-block: 0.3rem !important;
+  }
+  .worksheet-page ol.space-y-5 > li + li {
+    margin-top: 0.6rem !important;
+  }
+}

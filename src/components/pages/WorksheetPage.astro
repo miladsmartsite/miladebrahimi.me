@@ -37,6 +37,7 @@ const sheetTitle = t.heading.replace(/\*/g, '');
           {t.print}
         </button>
         <p class="text-on-dark-muted">{t.online[0]}<a href={localize('/balance-wheel/', lang)} class="font-semibold text-accent underline underline-offset-4">{t.online[1]}</a></p>
+        <p class="text-on-dark-muted">{t.planner[0]}<a href={localize('/forty-days/', lang)} data-cta="worksheet-planner" class="font-semibold text-accent underline underline-offset-4">{t.planner[1]}</a></p>
       </div>
     </PageHero>
   </div>
@@ -134,65 +135,6 @@ const sheetTitle = t.heading.replace(/\*/g, '');
   </div>
 </BaseLayout>
 
-<style is:global>
-  .write-line {
-    height: 2.25rem;
-    border-bottom: 1.5px solid var(--color-line);
-  }
-
-  @media print {
-    @page {
-      size: A4;
-      margin: 12mm;
-    }
-    html,
-    body {
-      background: #fff !important;
-    }
-    /* Only the two sheets: no header, footer, introduction or notes. */
-    body > :not(main),
-    main > :not(.worksheet),
-    .no-print {
-      display: none !important;
-    }
-    .worksheet {
-      padding: 0 !important;
-      background: #fff !important;
-    }
-    .worksheet-page {
-      max-width: none !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      box-shadow: none !important;
-      background: #fff !important;
-      break-after: page;
-      print-color-adjust: exact;
-      -webkit-print-color-adjust: exact;
-    }
-    .worksheet-page:last-child {
-      break-after: auto;
-    }
-    /* Each sheet fits one A4 page. */
-    .worksheet-page {
-      font-size: 10.5pt;
-    }
-    .worksheet-page h2 {
-      font-size: 20pt !important;
-    }
-    .worksheet-page h3 {
-      margin-top: 1rem !important;
-    }
-    .worksheet-page .write-line {
-      height: 1.6rem;
-    }
-    .worksheet-page td {
-      padding-block: 0.3rem !important;
-    }
-    .worksheet-page ol.space-y-5 > li + li {
-      margin-top: 0.6rem !important;
-    }
-  }
-</style>
 
 <script>
   document.querySelector('[data-print]')?.addEventListener('click', () => window.print());

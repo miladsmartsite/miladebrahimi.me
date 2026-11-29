@@ -15,7 +15,7 @@ import { WORKSHEET, ME_COACH, YOUTUBE } from '@lib/site';
 import { WHEEL_COPY } from '../../i18n/wheel';
 import { HOME_COPY } from '../../i18n/home';
 import { COACHING_COPY } from '../../i18n/coaching';
-import { digits, worksheetHref, type Lang } from '../../i18n/locales';
+import { digits, localize, worksheetHref, type Lang } from '../../i18n/locales';
 
 interface Props {
   lang?: Lang;
@@ -113,6 +113,7 @@ const scriptData = {
         </div>
         <div class="flex flex-col items-start gap-3 md:items-end md:justify-end">
           <Button href={en ? WORKSHEET.a4 : worksheetHref(lang)} download={en} arrow data-cta="wheel-download">{t.download}</Button>
+          <Button href={localize('/forty-days/', lang)} variant="secondary" arrow data-cta="wheel-planner">{t.planner}</Button>
           <Button href={en ? ME_COACH.url : COACHING_COPY[lang].app.url} variant="secondary" data-cta="wheel-mecoach">{t.mecoach}</Button>
           <Button href={YOUTUBE.subscribeUrl} external variant="ghost" arrow data-cta="wheel-subscribe">{t.youtube}</Button>
         </div>

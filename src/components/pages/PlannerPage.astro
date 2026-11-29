@@ -1,0 +1,202 @@
+---
+/**
+ * The 40-day plan (roadmap 15 and 16), shared by /forty-days/, /fa/forty-days/
+ * and /ar/forty-days/. On screen: a short form (goal, micro-action, days a
+ * week, start date, symbol) above two paper sheets that fill in as you type.
+ * Printed: the forty-day calendar and the morning-and-night page, one A4
+ * each (print styles in global.css). Nothing leaves the device: the plan is
+ * kept in localStorage. Copy in src/i18n/planner.ts.
+ */
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHero from '@components/PageHero.astro';
+import { PLANNER_COPY } from '../../i18n/planner';
+import { digits, localize, type Lang } from '../../i18n/locales';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = PLANNER_COPY[lang];
+const n = (v: number | string) => digits(String(v), lang);
+const SYMBOLS = ['●', '★', '▲', '■', '✓', '♥'];
+const dateLocale = { en: 'en-GB', fa: 'fa-IR-u-ca-gregory', ar: 'ar-OM-u-ca-gregory-nu-arab' }[lang];
+const scriptData = { 'data-lang': lang, 'data-locale': dateLocale, 'data-planned': t.calendar.planned };
+const inputClass = 'mt-2 min-h-12 w-full border-2 border-ink bg-paper px-3 text-base text-ink';
+---
+
+<BaseLayout title={t.title} description={t.description} lang={lang}>
+  <div class="no-print">
+    <PageHero kicker={t.kicker} title={t.heading} subtitle={t.intro} />
+    <section class="on-paper bg-paper text-ink">
+      <form id="plan-form" class="mx-auto grid max-w-[52rem] gap-6 px-5 py-10 sm:grid-cols-2 sm:px-8" {...scriptData}>
+        <label class="block sm:col-span-2">
+          <span class="label text-accent-ink">{t.fields.goal}</span>
+          <input name="goal" maxlength="80" placeholder={t.fields.goalHint} class={inputClass} />
+        </label>
+        <label class="block sm:col-span-2">
+          <span class="label text-accent-ink">{t.fields.micro}</span>
+          <input name="micro" maxlength="80" placeholder={t.fields.microHint} class={inputClass} />
+        </label>
+        <label class="block">
+          <span class="label text-accent-ink">{t.fields.days}</span>
+          <select name="days" class={inputClass}>
+            {[3, 4, 5, 6, 7].map((d) => <option value={d} selected={d === 5}>{n(d)}</option>)}
+          </select>
+        </label>
+        <label class="block">
+          <span class="label text-accent-ink">{t.fields.start}</span>
+          <input name="start" type="date" class={inputClass} dir="ltr" />
+        </label>
+        <fieldset class="sm:col-span-2">
+          <legend class="label text-accent-ink">{t.fields.symbol}</legend>
+          <div class="mt-2 flex flex-wrap gap-2">
+            {SYMBOLS.map((s, i) => (
+              <label class="cursor-pointer">
+                <input type="radio" name="symbol" value={s} checked={i === 0} class="peer sr-only" />
+                <span class="flex size-12 items-center justify-center border-2 border-line text-xl text-accent-ink peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:outline-2">{s}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-3 sm:col-span-2">
+          <button type="button" data-print data-cta="planner-print" class="inline-flex min-h-12 items-center border-2 border-ink bg-ink px-6 text-[15px] font-semibold text-paper hover:border-accent-ink hover:bg-accent-ink">{t.print}</button>
+          <p class="text-sm text-meta">{t.saved}</p>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="worksheet on-paper bg-paper-dim py-10 text-ink sm:py-14">
+    <!-- Sheet 1: the forty-day calendar -->
+    <section class="worksheet-page mx-auto max-w-[52rem] bg-paper p-6 shadow-sm sm:p-12">
+      <div class="flex items-baseline justify-between gap-4 border-b-2 border-ink pb-4">
+        <h2 class="font-display text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">{t.calendar.title}</h2>
+        <p class="label shrink-0 text-accent-ink">{t.pageOf.replace('{n}', n(1))}</p>
+      </div>
+      <dl class="mt-6 grid gap-4 sm:grid-cols-2">
+        <div><dt class="label text-meta">{t.calendar.goal}</dt><dd class="mt-1 font-display text-xl font-extrabold" data-bind="goal">{t.calendar.empty}</dd></div>
+        <div><dt class="label text-meta">{t.calendar.micro}</dt><dd class="mt-1 font-display text-xl font-extrabold" data-bind="micro">{t.calendar.empty}</dd></div>
+      </dl>
+      <ol class="mt-6 grid grid-cols-7 gap-1.5 sm:gap-2" id="plan-days">
+        {Array.from({ length: 40 }, (_, i) => (
+          <li class="day relative aspect-square border-2 border-line bg-paper" data-day={i}>
+            <span class="absolute top-1 start-1.5 text-[11px] font-semibold text-meta sm:text-xs">{n(i + 1)}</span>
+            <span class="day-date absolute end-1.5 bottom-1 text-[9px] text-meta sm:text-[10px]"></span>
+            <span class="day-mark absolute inset-0 flex items-center justify-center text-lg text-accent-ink/25 sm:text-2xl"></span>
+          </li>
+        ))}
+      </ol>
+      <div class="mt-4 flex flex-wrap items-baseline justify-between gap-3 text-sm">
+        <p class="text-meta">{t.calendar.legend}</p>
+        <p class="font-display font-extrabold" data-bind="planned"></p>
+      </div>
+      <p class="mt-6 text-sm text-meta">{t.footer}</p>
+    </section>
+
+    <!-- Sheet 2: every morning, every night -->
+    <section class="worksheet-page mx-auto mt-10 max-w-[52rem] bg-paper p-6 shadow-sm sm:p-12">
+      <div class="flex items-baseline justify-between gap-4 border-b-2 border-ink pb-4">
+        <h2 class="font-display text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">{t.daily.title}</h2>
+        <p class="label shrink-0 text-accent-ink">{t.pageOf.replace('{n}', n(2))}</p>
+      </div>
+      <div class="mt-6 border-2 border-ink p-5">
+        <p class="label text-accent-ink">{t.daily.morning}</p>
+        <p class="mt-3 font-display font-bold">{t.daily.experience}</p>
+        <div class="write-line"></div>
+        <p class="mt-3 font-display font-bold">{t.daily.focus}</p>
+        <div class="write-line"></div>
+        <p class="mt-3 font-display font-bold">{t.daily.three}</p>
+        {[1, 2, 3].map((k) => (
+          <div class="mt-1 flex items-end gap-3"><span class="flex size-8 shrink-0 items-center justify-center bg-accent-ink font-display font-extrabold text-paper">{n(k)}</span><div class="write-line flex-1"></div></div>
+        ))}
+      </div>
+      <div class="mt-5 border-2 border-line p-5">
+        <p class="label text-accent-ink">{t.daily.night}</p>
+        <div class="mt-3 flex items-center justify-between gap-4">
+          <p class="font-display font-bold">{t.daily.score}</p>
+          <span class="inline-block h-9 w-14 shrink-0 border-2 border-ink" aria-hidden="true"></span>
+        </div>
+        <p class="mt-3 font-display font-bold">{t.daily.better}</p>
+        <div class="write-line"></div>
+        <p class="mt-3 font-display font-bold">{t.daily.thankful}</p>
+        <div class="write-line"></div>
+      </div>
+      <h3 class="mt-6 font-display text-lg font-extrabold">{t.daily.ten}</h3>
+      <table class="mt-2 w-full border-collapse text-start">
+        <tbody>
+          {t.daily.parts.map(([label, points]) => (
+            <tr class="border-b border-line">
+              <td class="py-2">{label}</td>
+              <td class="w-24 py-2 text-end text-meta">{t.daily.of.replace('{n}', n(points))}</td>
+              <td class="w-14 py-1.5 text-end"><span class="inline-block h-7 w-10 border-2 border-ink align-middle" aria-hidden="true"></span></td>
+            </tr>
+          ))}
+          <tr>
+            <td class="py-2 font-display font-extrabold">{t.daily.total}</td>
+            <td class="py-2 text-end font-display font-extrabold">{t.daily.of.replace('{n}', n(10))}</td>
+            <td class="py-1.5 text-end"><span class="inline-block h-7 w-10 border-2 border-ink align-middle" aria-hidden="true"></span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="mt-6 text-sm text-meta">{t.footer}</p>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('plan-form') as HTMLFormElement;
+  const KEY = 'forty-day-plan-v1';
+  const LANG = form.dataset.lang ?? 'en';
+  const DIGITS = LANG === 'fa' ? '۰۱۲۳۴۵۶۷۸۹' : LANG === 'ar' ? '٠١٢٣٤٥٦٧٨٩' : '';
+  const num = (v: number) => (DIGITS ? String(v).replace(/[0-9]/g, (d) => DIGITS[Number(d)]) : String(v));
+  const fmt = new Intl.DateTimeFormat(form.dataset.locale, { day: 'numeric', month: 'short' });
+  const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement;
+  const bind = (name: string) => document.querySelector<HTMLElement>(`[data-bind="${name}"]`)!;
+  const emptyLine = bind('goal').textContent ?? '';
+
+  // Restore the last plan (or start today).
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+    if (saved && typeof saved === 'object') {
+      for (const name of ['goal', 'micro', 'days', 'start']) if (typeof saved[name] === 'string') field(name).value = saved[name];
+      if (typeof saved.symbol === 'string') form.querySelectorAll<HTMLInputElement>('input[name="symbol"]').forEach((r) => (r.checked = r.value === saved.symbol));
+    }
+  } catch {
+    /* nothing saved */
+  }
+  if (!field('start').value) field('start').value = new Date().toISOString().slice(0, 10);
+
+  function update() {
+    const goal = field('goal').value.trim();
+    const micro = field('micro').value.trim();
+    const days = Number(field('days').value) || 5;
+    const start = field('start').value;
+    const symbol = form.querySelector<HTMLInputElement>('input[name="symbol"]:checked')?.value ?? '●';
+    bind('goal').textContent = goal || emptyLine;
+    bind('micro').textContent = micro || emptyLine;
+    const first = start ? new Date(`${start}T12:00:00`) : null;
+    let planned = 0;
+    document.querySelectorAll<HTMLElement>('#plan-days .day').forEach((cell) => {
+      const i = Number(cell.dataset.day);
+      const isPlanned = i % 7 < days;
+      if (isPlanned) planned++;
+      cell.classList.toggle('border-accent-ink', isPlanned);
+      cell.classList.toggle('border-line', !isPlanned);
+      cell.querySelector('.day-mark')!.textContent = isPlanned ? symbol : '';
+      const date = first ? new Date(first.getTime() + i * 86_400_000) : null;
+      cell.querySelector('.day-date')!.textContent = date ? fmt.format(date) : '';
+    });
+    bind('planned').textContent = (form.dataset.planned ?? '{n}').replace('{n}', num(planned));
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ goal: field('goal').value, micro: field('micro').value, days: field('days').value, start, symbol }));
+    } catch {
+      /* storage blocked: the plan still prints */
+    }
+  }
+
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+  update();
+</script>

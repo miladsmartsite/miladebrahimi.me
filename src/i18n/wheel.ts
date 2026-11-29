@@ -34,6 +34,8 @@ type Wheel = {
   footnote: [string, string, string];
   summary: { same: string; spread: string; separator: string };
   /** Roadmap 1 and 2: the image of your wheel and the share link. */
+  /** Link to the 40-day plan tool (roadmap 15). */
+  planner: string;
   card: { download: string; share: string; copied: string; title: string; average: string; footer: string; shareText: string };
 };
 
@@ -68,6 +70,7 @@ export const WHEEL_COPY: Record<Lang, Wheel> = {
     download: 'Download the printable worksheet',
     mecoach: 'Take the full test in ME.Coach',
     youtube: 'One idea a day on YouTube',
+    planner: 'Make your 40-day plan',
     footnote: ['Quick version of the Balance Wheel Test. The full test (80 questions) is in ', 'Self-Coaching Blueprint', ', pp. 49–59.'],
     summary: {
       same: 'All eight areas at {min}/10. Average {avg}. Be honest: is every area really the same?',
@@ -114,6 +117,7 @@ export const WHEEL_COPY: Record<Lang, Wheel> = {
     download: 'ورک‌شیت چاپی',
     mecoach: 'تست کامل در ME.Coach',
     youtube: 'هر روز یک ایده در یوتیوب',
+    planner: 'برنامهٔ ۴۰ روزه‌ات را بساز',
     footnote: ['نسخهٔ سریع تست چرخ تعادل. تست کامل (۸۰ پرسش) در ', 'Self‑Coaching Blueprint', '، صفحه‌های ۴۹ تا ۵۹ آمده است.'],
     summary: {
       same: 'هر هشت حوزه روی {min} از ۱۰. میانگین {avg}. صادق باش: آیا همهٔ حوزه‌ها واقعاً یکسان‌اند؟',
@@ -160,6 +164,7 @@ export const WHEEL_COPY: Record<Lang, Wheel> = {
     download: 'ورقة العمل للطباعة',
     mecoach: 'خذ الاختبار الكامل في ME.Coach',
     youtube: 'فكرة واحدة كل يوم على يوتيوب',
+    planner: 'اصنع خطتك لأربعين يومًا',
     footnote: ['النسخة السريعة من اختبار عجلة التوازن. الاختبار الكامل (٨٠ سؤالًا) موجود في ', 'Self‑Coaching Blueprint', '، الصفحات ٤٩–٥٩.'],
     summary: {
       same: 'جميع المجالات الثمانية عند {min} من ١٠. المتوسط {avg}. كن صادقًا: هل كل المجالات متساوية حقًا؟',
