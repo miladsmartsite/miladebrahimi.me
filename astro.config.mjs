@@ -71,9 +71,11 @@ export default defineConfig({
 
   integrations: [
     sitemap({
-      // Only canonical pages: never an old address that forwards elsewhere.
+      // Only canonical pages: never an old address that forwards elsewhere,
+      // and never the Persian/Arabic "page not found" pages.
       filter: (page) => {
         const { pathname } = new URL(page);
+        if (/^\/(fa|ar)\/404\/$/.test(pathname)) return false;
         return !Object.keys(redirects).some((from) => {
           const prefix = from.replace(/\[slug\]$/, '');
           return from.endsWith('[slug]') ? pathname.startsWith(prefix) : pathname === `${from}/`;

@@ -1,0 +1,44 @@
+---
+/**
+ * The 404 page, shared by /404.html (English), /fa/404/ and /ar/404/
+ * (both noindex, kept out of the sitemap). The host shows /404.html for any missing address; on the
+ * English one, a tiny inline script sends a missing /fa/… or /ar/… address
+ * to the 404 page in that language. Copy in src/i18n/small-pages.ts.
+ */
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Button from '@components/Button.astro';
+import { NOT_FOUND_COPY } from '../../i18n/small-pages';
+import { digits, localize, type Lang } from '../../i18n/locales';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = NOT_FOUND_COPY[lang];
+---
+
+<BaseLayout title={t.title} noindex lang={lang}>
+  {lang === 'en' && (
+    <script is:inline>
+      (function () {
+        var m = location.pathname.match(/^\/(fa|ar)\//);
+        if (m && !/^\/(fa|ar)\/404\/?$/.test(location.pathname)) location.replace('/' + m[1] + '/404/');
+      })();
+    </script>
+  )}
+  <section class="bg-ink text-paper">
+    <div class="mx-auto flex min-h-[60vh] max-w-(--container-content) flex-col justify-center px-5 py-24 sm:px-8">
+      <p class="label text-accent">{digits('404', lang)}</p>
+      <h1 class="mt-5 max-w-3xl font-display text-[2.8rem] leading-[1.02] font-extrabold tracking-[-0.045em] sm:text-6xl">
+        {t.heading[0]}<span class="accent-u">{t.heading[1]}</span>
+      </h1>
+      <p class="mt-6 max-w-lg text-lg text-on-dark-muted">{t.text}</p>
+      <div class="mt-9 flex flex-wrap gap-3">
+        <Button href={localize('/', lang)} arrow>{t.home}</Button>
+        <Button href={localize('/ideas/', lang)} variant="secondary">{t.ideas}</Button>
+        <Button href="/start/" variant="secondary">{t.worksheet}</Button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

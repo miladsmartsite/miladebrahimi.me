@@ -247,3 +247,32 @@ export const PRIVACY_COPY: Record<Lang, Privacy> = {
     removal: { heading: 'أسئلة أو حذف', before: 'اكتب إلى', after: 'وسأجيبك، أو أحذف ما تطلب حذفه.' },
   },
 };
+
+type NotFound = { title: string; heading: [string, string]; text: string; home: string; ideas: string; worksheet: string };
+
+export const NOT_FOUND_COPY: Record<Lang, NotFound> = {
+  en: {
+    title: 'Page not found',
+    heading: ['This page has ', 'moved.'],
+    text: 'The site was reorganised, so an old link may point nowhere. Everything is still here.',
+    home: 'Home',
+    ideas: 'Ideas',
+    worksheet: 'Free worksheet',
+  },
+  fa: {
+    title: 'صفحه پیدا نشد',
+    heading: ['این صفحه ', 'جابه‌جا شده است.'],
+    text: 'ساختار سایت تغییر کرده است، برای همین ممکن است یک لینک قدیمی به جایی نرسد. همه چیز هنوز اینجاست.',
+    home: 'صفحهٔ اصلی',
+    ideas: 'ایده‌ها',
+    worksheet: 'ورک‌شیت رایگان',
+  },
+  ar: {
+    title: 'الصفحة غير موجودة',
+    heading: ['هذه الصفحة ', 'انتقلت.'],
+    text: 'أُعيد تنظيم الموقع، لذلك قد لا يقود رابط قديم إلى أي مكان. كل شيء ما زال هنا.',
+    home: 'الرئيسية',
+    ideas: 'أفكار',
+    worksheet: 'ورقة العمل المجانية',
+  },
+};
