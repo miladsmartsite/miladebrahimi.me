@@ -42,23 +42,41 @@ const personSchema = {
   description: SITE.positioning,
   image: new URL('/images/profile/milad-portrait.jpg', SITE.url).toString(),
   homeLocation: { '@type': 'Place', name: 'Muscat, Oman' },
+  // The same person in the site's other two languages (roadmap 31).
+  alternateName: ['میلاد ابراهیمی', 'ميلاد إبراهيمي'],
+  knowsLanguage: ['en', 'fa', 'ar'],
   sameAs: SOCIAL_LINKS.map((link) => link.href),
 };
 
+const WEBSITE_ID = `${SITE.url}/#website`;
 const websiteSchema = {
   '@type': 'WebSite',
+  '@id': WEBSITE_ID,
   name: SITE.name,
   url: SITE.url,
+  inLanguage: LANG_ORDER,
   author: { '@id': PERSON_ID },
 };
 
+// Roadmap 31: every page says what it is and in which language, and pages
+// that don't bring their own breadcrumb get Home › (About ›) Page.
+const pageUrl = new URL(Astro.url.pathname, SITE.url).toString();
+const extra = structuredData ? (Array.isArray(structuredData) ? structuredData : [structuredData]) : [];
+const pageName = title;
+const webPageSchema = { '@type': 'WebPage', '@id': `${pageUrl}#webpage`, url: pageUrl, name: pageName, ...(description ? { description } : {}), inLanguage: lang, isPartOf: { '@id': WEBSITE_ID }, about: { '@id': PERSON_ID } };
+const isHome = enPath === '/';
+const hasBreadcrumb = extra.some((d) => d['@type'] === 'BreadcrumbList');
+const homeName = { en: 'Home', fa: 'صفحهٔ اصلی', ar: 'الرئيسية' }[lang];
+const crumbs = [{ name: homeName, item: new URL(localize('/', lang), SITE.url).toString() }];
+if (enPath.startsWith('/about/') && enPath !== '/about/') crumbs.push({ name: UI[lang].nav.about, item: new URL(localize('/about/', lang), SITE.url).toString() });
+const breadcrumbSchema =
+  !isHome && !hasBreadcrumb && !noindex
+    ? { '@type': 'BreadcrumbList', itemListElement: [...crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, ...c })), { '@type': 'ListItem', position: crumbs.length + 1, name: pageName }] }
+    : undefined;
+
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@graph': [
-    personSchema,
-    websiteSchema,
-    ...(structuredData ? (Array.isArray(structuredData) ? structuredData : [structuredData]) : []),
-  ],
+  '@graph': [personSchema, websiteSchema, ...(noindex ? [] : [webPageSchema]), ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...extra],
 };
 ---
 
