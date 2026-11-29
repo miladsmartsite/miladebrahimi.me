@@ -79,13 +79,14 @@ const rows: Row[] = [
 // A generic, consistent evidence summary — not per-project bespoke prose —
 // so every case study is judged by the same rule rather than one reading
 // more "certain" than another due to wording alone.
-const evidence = [
+type Status = keyof typeof t.status;
+const evidence: { claim: string; status: Status; note: string }[] = [
   { claim: t.claims.built[0], status: 'CONFIRMED', note: t.claims.built[1] },
   { claim: t.claims.description[0], status: 'SUPPORTED', note: t.claims.description[1] },
   outcome
     ? { claim: t.claims.outcome[0], status: 'CONFIRMED', note: t.claims.outcome[1] }
     : { claim: t.claims.noOutcome[0], status: 'NEEDS VERIFICATION', note: t.claims.noOutcome[1] },
-] as const;
+];
 ---
 
 <BaseLayout
