@@ -167,3 +167,11 @@ jobs:
             go/**
             tathmeer/**
             Tathmeer/**
+
+      # Every run (including the hourly ones) checks the live host: the other
+      # platforms in public_html still answer as before, and this site's key
+      # pages answer in all three languages. A failure emails the owner.
+      # Runs even if an earlier step failed, so monitoring never stops.
+      - name: Check the live site and the other platforms
+        if: ${{ !cancelled() }}
+        run: npm run check:live
