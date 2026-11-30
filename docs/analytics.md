@@ -20,6 +20,14 @@ Search Console.
 | Which buttons do people press? | GA4 event `cta_click`, by its `cta` value |
 | Do people read articles to the end? | GA4 event `article_engagement` |
 
+## Status
+
+**On since 30 November 2026.** Property `miladebrahimi.me` (time zone Oman,
+currency OMR), web stream Measurement ID `G-53Y9C6S3WS` in
+`ANALYTICS.gaMeasurementId`. Search Console is linked, event data is kept
+14 months, and the `CTA` custom dimension exists (steps 1–5 below, done by
+Milad).
+
 ## Switching GA4 on (one-time, Milad)
 
 1. In <https://analytics.google.com>: Admin → Create → Property
