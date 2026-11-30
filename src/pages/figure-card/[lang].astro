@@ -1,0 +1,217 @@
+---
+/**
+ * Generator for the figures in the four business articles, in English,
+ * Persian and Arabic, in the style of the 40-day article's diagrams. Not a
+ * page for visitors: built only when BUILD_DIAGRAMS=1 (`npm run diagrams`),
+ * which photographs each 1920px-wide figure into
+ * public/images/articles/<article>/[<lang>/]<name>.webp. Text from
+ * src/i18n/figures.ts.
+ */
+import '@styles/global.css';
+import { FIGURES } from '../../i18n/figures';
+import { LANGS, digits, type Lang } from '../../i18n/locales';
+
+export function getStaticPaths() {
+  if (process.env.BUILD_DIAGRAMS !== '1') return [];
+  return (['en', 'fa', 'ar'] as const).map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const f = FIGURES[lang];
+const n = (v: number) => digits(String(v), lang);
+// "*word*" → the bronze accent; split into [plain, accent, plain, …].
+const parts = (s: string) => s.split('*').map((text, i) => ({ text, acc: i % 2 === 1 }));
+---
+
+<!doctype html>
+<html lang={lang} dir={LANGS[lang].dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Figures {lang}</title>
+    <style>
+      body { margin: 0; background: #888; }
+      .fg { width: 1920px; box-sizing: border-box; padding: 96px 115px 84px; background: var(--color-paper-dim); color: var(--color-ink); font-family: var(--font-body); margin-bottom: 40px; }
+      .kicker { color: var(--color-accent-ink); font-weight: 700; font-size: 32px; margin: 0; }
+      :lang(en) .kicker, :lang(en) .lb { text-transform: uppercase; letter-spacing: 0.2em; }
+      .title { font-family: var(--font-display); font-weight: 800; font-size: 76px; line-height: 1.3; margin: 22px 0 0; letter-spacing: -0.035em; }
+      :lang(fa) .title, :lang(ar) .title { letter-spacing: 0; line-height: 1.45; }
+      .acc { color: var(--color-accent-ink); text-decoration: underline; text-decoration-thickness: 8px; text-underline-offset: 18px; }
+      .body { margin-top: 64px; }
+      .foot { margin-top: 64px; border-top: 3px solid var(--color-line); padding-top: 44px; display: flex; justify-content: space-between; align-items: baseline; gap: 48px; font-size: 34px; color: var(--color-meta); line-height: 1.6; }
+      .foot b { color: var(--color-ink); font-weight: 700; }
+      .ref { white-space: nowrap; }
+      .lb { font-weight: 700; font-size: 28px; color: var(--color-meta); margin: 0; }
+      .flip { display: inline-block; }
+      [dir='rtl'] .flip { transform: scaleX(-1); }
+
+      /* steps in a row */
+      .steps { display: flex; align-items: stretch; }
+      .step { flex: 1; border-top: 6px solid var(--color-ink); padding: 30px 26px 0 0; min-width: 0; }
+      [dir='rtl'] .step { padding: 30px 0 0 26px; }
+      .step .num { font-family: var(--font-display); font-weight: 800; font-size: 34px; color: var(--color-accent-ink); }
+      .step h3 { margin: 12px 0 0; font-family: var(--font-display); font-weight: 800; font-size: 46px; line-height: 1.25; letter-spacing: -0.02em; }
+      .step p { margin: 16px 0 0; font-size: 30px; line-height: 1.5; color: var(--color-body); }
+      .step.hl { border-top-color: var(--color-accent-ink); }
+      .step.hl h3 { color: var(--color-accent-ink); }
+      .arrow { width: 56px; flex: none; color: var(--color-accent-ink); font-size: 40px; line-height: 1; margin-top: -17px; text-align: center; }
+      .steps.six .step h3 { font-size: 40px; }
+      .mark { display: inline-block; margin-top: 22px; background: var(--color-accent-ink); color: var(--color-paper); font-weight: 700; font-size: 26px; padding: 8px 16px; }
+      .loop { margin-top: 44px; display: flex; align-items: center; gap: 24px; color: var(--color-accent-ink); font-weight: 700; font-size: 30px; }
+      .loop::before, .loop::after { content: ''; flex: 1; height: 0; border-top: 4px dashed var(--color-accent-ink); }
+
+      /* two columns */
+      .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 110px; }
+      .col .head { padding-bottom: 26px; border-bottom: 5px solid var(--color-ink); font-family: var(--font-display); font-weight: 800; font-size: 44px; }
+      .col.acc2 .head { border-color: var(--color-accent-ink); color: var(--color-accent-ink); }
+      .col .cell { padding: 34px 0; border-bottom: 3px solid var(--color-line); font-size: 40px; line-height: 1.4; }
+      .col.old .cell { color: var(--color-meta); }
+      .col.acc2 .cell { font-family: var(--font-display); font-weight: 700; }
+
+      /* layers */
+      .layers { display: grid; gap: 0; }
+      .layer { display: grid; grid-template-columns: 110px 470px 1fr; align-items: center; border-bottom: 3px solid var(--color-line); padding: 26px 0; }
+      .layer .num { font-family: var(--font-display); font-weight: 800; font-size: 40px; color: var(--color-accent-ink); }
+      .layer h3 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 50px; letter-spacing: -0.02em; }
+      .layer p { margin: 0; font-size: 36px; color: var(--color-body); }
+      .layer:last-child { border-bottom: 0; }
+      .stack { border: 5px solid var(--color-ink); padding: 0 44px; }
+      .note { margin: 0 0 26px; font-size: 32px; color: var(--color-meta); }
+
+      /* checklist */
+      .check { display: grid; gap: 0; }
+      .q { display: grid; grid-template-columns: 90px 1fr; align-items: center; padding: 30px 0; border-bottom: 3px solid var(--color-line); }
+      .q:last-child { border-bottom: 0; }
+      .q .box { width: 52px; height: 52px; border: 5px solid var(--color-ink); box-sizing: border-box; }
+      .q p { margin: 0; font-size: 42px; line-height: 1.35; font-family: var(--font-display); font-weight: 700; }
+      .q .qn { color: var(--color-accent-ink); margin-inline-end: 18px; }
+
+      /* rules */
+      .rules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-top: 6px solid var(--color-ink); }
+      .rule { padding: 34px 30px 0 0; position: relative; }
+      [dir='rtl'] .rule { padding: 34px 0 0 30px; }
+      .rule::before { content: ''; position: absolute; top: -21px; inset-inline-start: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--color-accent-ink); }
+      .rule .when { font-family: var(--font-display); font-weight: 800; font-size: 44px; color: var(--color-accent-ink); margin: 18px 0 0; }
+      .rule p { margin: 14px 0 0; font-size: 32px; line-height: 1.5; }
+      .statuses { margin-top: 70px; display: flex; align-items: center; gap: 22px; }
+      .statuses .lb { margin-inline-end: 18px; }
+      .pill { border: 4px solid var(--color-ink); padding: 14px 30px; font-family: var(--font-display); font-weight: 800; font-size: 38px; }
+      .pill.last { border-color: var(--color-accent-ink); color: var(--color-accent-ink); }
+    </style>
+  </head>
+  <body>
+    {(
+      [
+        ['ai-order', f.aiOrder],
+        ['ai-contrast', f.aiContrast],
+        ['ops-layers', f.opsLayers],
+        ['ops-test', f.opsTest],
+        ['prod-cycle', f.prodCycle],
+        ['prod-system', f.prodSystem],
+        ['mkt-chain', f.mktChain],
+        ['mkt-rules', f.mktRules],
+      ] as const
+    ).map(([id, fig]) => (
+      <section class="fg" id={id}>
+        <p class="kicker">{fig.kicker}</p>
+        <h2 class="title">{parts(fig.title).map((p) => (p.acc ? <span class="acc">{p.text}</span> : p.text))}</h2>
+
+        <div class="body">
+          {id === 'ai-order' && (
+            <div class="steps six">
+              {f.aiOrder.steps.map((s, i) => (
+                <>
+                  {i > 0 && <div class="arrow"><span class="flip">→</span></div>}
+                  <div class:list={['step', i === 3 && 'hl']}>
+                    <div class="num">{n(i + 1)}</div>
+                    <h3>{s.name}</h3>
+                    <p>{s.line}</p>
+                    {i === 3 && <span class="mark">{f.aiOrder.mark}</span>}
+                  </div>
+                </>
+              ))}
+            </div>
+          )}
+
+          {id === 'ai-contrast' && (
+            <div class="cols">
+              <div class="col old">
+                <div class="head">{f.aiContrast.left.head}</div>
+                {f.aiContrast.left.items.map((t) => <div class="cell">{t}</div>)}
+              </div>
+              <div class="col acc2">
+                <div class="head">{f.aiContrast.right.head}</div>
+                {f.aiContrast.right.items.map((t) => <div class="cell">{t}</div>)}
+              </div>
+            </div>
+          )}
+
+          {id === 'ops-layers' && (
+            <>
+              <p class="note">{f.opsLayers.note}</p>
+              <div class="stack layers">
+                {f.opsLayers.layers.map((l, i) => (
+                  <div class="layer">
+                    <div class="num">{n(i + 1)}</div>
+                    <h3>{l.name}</h3>
+                    <p>{l.line}</p>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          {id === 'ops-test' && (
+            <div class="check">
+              {f.opsTest.questions.map((q, i) => (
+                <div class="q">
+                  <div class="box"></div>
+                  <p><span class="qn">{n(i + 1)}</span>{q}</p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {(id === 'prod-cycle' || id === 'prod-system' || id === 'mkt-chain') && (
+            <div class="steps">
+              {(id === 'prod-cycle' ? f.prodCycle.steps : id === 'prod-system' ? f.prodSystem.steps : f.mktChain.steps).map((s, i) => (
+                <>
+                  {i > 0 && <div class="arrow"><span class="flip">→</span></div>}
+                  <div class:list={['step', ((id === 'prod-cycle' && i === 2) || (id === 'mkt-chain' && i === 0)) && 'hl']}>
+                    <div class="num">{n(i + 1)}</div>
+                    <h3>{s.name}</h3>
+                    <p>{s.line}</p>
+                    {id === 'prod-cycle' && i === 2 && <span class="mark">{f.prodCycle.mark}</span>}
+                  </div>
+                </>
+              ))}
+            </div>
+          )}
+          {id === 'prod-cycle' && <div class="loop"><span class="flip">↺</span> {f.prodCycle.loop}</div>}
+
+          {id === 'mkt-rules' && (
+            <>
+              <div class="rules">
+                {f.mktRules.rules.map((r) => (
+                  <div class="rule">
+                    <p class="when">{r.when}</p>
+                    <p>{r.what}</p>
+                  </div>
+                ))}
+              </div>
+              <div class="statuses">
+                <p class="lb">{f.mktRules.statusesLabel}</p>
+                {f.mktRules.statuses.map((s, i) => <span class:list={['pill', i === f.mktRules.statuses.length - 1 && 'last']}>{s}</span>)}
+              </div>
+            </>
+          )}
+        </div>
+
+        <div class="foot">
+          <span>{parts(fig.foot.text).map((p) => (p.acc ? <b>{p.text}</b> : p.text))}</span>
+          <span class="ref">{fig.foot.ref}</span>
+        </div>
+      </section>
+    ))}
+  </body>
+</html>

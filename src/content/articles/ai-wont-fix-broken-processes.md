@@ -52,6 +52,8 @@ do this, or is it just the way it's always been done? That question is less exci
 add AI to it," but it's the one that actually determines whether the result is an improvement or
 just a faster version of the same problem.
 
+![Two columns: automating the process you have (fast, the same confusion at higher speed, less visibility into why) versus redesigning it first (ask whether it is the right way, remove what no longer makes sense, a real improvement).](/images/articles/ai-wont-fix-broken-processes/automate-or-redesign.webp)
+
 ## 03 — The Right Order
 
 The order I'd argue for is: understand, simplify, standardize, automate, measure, improve.
@@ -78,6 +80,8 @@ not a one-time project.
 Skipping straight to "automate" without the first three steps is how organizations end up with
 technically impressive systems that nobody trusts, because the thing underneath them was never
 actually sound.
+
+![Six steps in order: understand, simplify, standardize, automate, measure, improve. Automate is step four, not step one.](/images/articles/ai-wont-fix-broken-processes/right-order.webp)
 
 ## 04 — Where AI Actually Creates Value
 

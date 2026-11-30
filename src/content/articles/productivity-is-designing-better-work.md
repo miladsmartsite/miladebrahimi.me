@@ -64,6 +64,8 @@ That's a bit like optimizing how fast you drive without first checking you've go
 destination. A faster car doesn't help if the address was wrong. Better focus techniques don't
 help much if what you're focusing on was never actually the priority.
 
+![The five parts of a productivity system in a loop: clarity, priority, execution, review, improvement, then back to clarity. Execution is where most productivity advice lives.](/images/articles/productivity-is-designing-better-work/productivity-system.webp)
+
 ## 03 — The Hidden Cost of Poor Systems
 
 Weak systems around work carry a real, often invisible cost: constant context switching between
@@ -136,6 +138,8 @@ isn't, and adjust before the gap gets expensive.
 I wrote about a version of this years ago, in a book focused specifically on time and personal
 systems — the underlying argument hasn't changed since: the constraint was rarely time itself,
 it was almost always the lack of a system around how time got used.
+
+![Five practical steps: capture, clarify, prioritize, execute, review.](/images/articles/productivity-is-designing-better-work/practical-system.webp)
 
 ## 07 — Productivity as Organizational Design
 

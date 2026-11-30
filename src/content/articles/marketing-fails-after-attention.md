@@ -73,6 +73,8 @@ This is a practical working model, not a formal methodology. It's simply what th
 like when they're made explicit — and many marketing setups are strong at the first step and
 improvised at the rest.
 
+![The chain between attention and a conversation: attract, capture, respond, hand off, review.](/images/articles/marketing-fails-after-attention/five-steps.webp)
+
 ## 04 — What Owning Both Halves Taught Me
 
 At Perla Engineering, I owned content and lead handling at the same time, and that turned out to be
@@ -117,6 +119,8 @@ countable, and countable is the first step to learning from them.
 A short weekly summary — total leads, where they came from, and their status — closed the loop. It
 went to management, which meant the process was visible to the people who depended on it, not just
 to the person running it.
+
+![A timeline of the rules: a new lead logged within 1 hour and replied to within 2, qualified leads to Sales the same day, anything unanswered followed up after 24 hours. Below it, the four statuses: new, contacted, meeting, lost.](/images/articles/marketing-fails-after-attention/rules-and-statuses.webp)
 
 ## 07 — What I Can and Can't Claim
 

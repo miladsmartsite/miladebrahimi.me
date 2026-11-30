@@ -86,6 +86,8 @@ Skip any one of these and the whole thing tends to collapse back onto people com
 gap. Structure without process just tells you who to blame when nothing's written down.
 Visibility without accountability produces a report nobody reads twice.
 
+![The five layers of an operating system, each depending on the one before: structure, process, visibility, accountability, improvement.](/images/articles/operations-problem-is-a-systems-problem/five-layers.webp)
+
 ## 04 — From Activity to Control
 
 There's a real difference between people doing work and management having actual visibility and
@@ -156,6 +158,8 @@ compensating for the absence of one, five questions are usually enough:
 A confident "yes" to all five is rare. Most organizations will find at least one or two of these
 genuinely uncomfortable to answer — and that discomfort is usually pointing at exactly where the
 real work is.
+
+![A checklist of the five questions in the practical test, each with an empty box to tick.](/images/articles/operations-problem-is-a-systems-problem/practical-test.webp)
 
 ## Where this leaves the work
 
