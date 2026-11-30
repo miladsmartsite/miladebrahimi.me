@@ -1,0 +1,36 @@
+name: External links
+
+# Once a week (and on demand): build the site and check that every external
+# link (YouTube, LinkedIn, Amazon, the CV on Google Drive, …) still works.
+# A broken link fails the run, and GitHub emails the owner. Sites that
+# refuse automated checks are listed but don't fail it. This workflow never
+# deploys anything.
+on:
+  schedule:
+    - cron: '37 5 * * 1' # Mondays 05:37 UTC (09:37 in Muscat)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  external-links:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Astro
+        run: npm run build
+
+      - name: Check external links
+        run: npm run check:external
