@@ -35,12 +35,12 @@ export const VIDEOS_COPY: Record<Lang, Videos> = {
     long: { kicker: 'Long videos', heading: 'Saturday *deep dives.*' },
     shorts: {
       kicker: 'Shorts',
-      heading: 'Latest *Shorts.*',
+      heading: 'Shorts, by *pillar.*',
       emptyHeading: 'New Shorts every day.',
       empty: 'The newest videos appear here automatically. Until then, watch them on the channel.',
     },
     channel: 'Everything on the channel',
-    footnote: 'The newest 15 uploads are listed here. Videos are hosted on YouTube.',
+    footnote: 'Every video has its own page here, with its text. Videos are hosted on YouTube.',
   },
   fa: {
     title: 'ویدیوها',
@@ -50,18 +50,18 @@ export const VIDEOS_COPY: Record<Lang, Videos> = {
     heading: 'هر روز یک ایده برای *رهبری خودت.*',
     subtitle:
       'ابزارهای کوتاه و کاربردی از کتاب‌هایم: هدف‌ها، تعادل، تمرکز و روال روزانه‌ای که تغییر را ماندگار می‌کند. هر روز یک Short تازه، و هر شنبه یک ویدیوی بلندتر.',
-    note: 'ویدیوها به زبان انگلیسی‌اند.',
+    note: 'ویدیوها به زبان انگلیسی‌اند؛ متن هر کدام را در صفحهٔ خودش به فارسی می‌خوانی.',
     subscribe: 'سابسکرایب در یوتیوب',
     worksheet: 'ورک‌شیت رایگان چرخ تعادل',
     long: { kicker: 'ویدیوهای بلند', heading: 'شنبه‌ها، *عمیق‌تر.*' },
     shorts: {
       kicker: 'Shortها',
-      heading: 'تازه‌ترین *Shortها.*',
+      heading: 'Shortها، بر اساس *ستون.*',
       emptyHeading: 'هر روز Shortهای تازه.',
       empty: 'تازه‌ترین ویدیوها خودبه‌خود اینجا می‌آیند. تا آن موقع، آن‌ها را در کانال ببین.',
     },
     channel: 'همه چیز در کانال',
-    footnote: '۱۵ ویدیوی تازه اینجا فهرست شده‌اند. ویدیوها روی یوتیوب میزبانی می‌شوند.',
+    footnote: 'هر ویدیو اینجا صفحهٔ خودش را دارد، همراه با متنش. ویدیوها روی یوتیوب میزبانی می‌شوند.',
   },
   ar: {
     title: 'الفيديوهات',
@@ -71,18 +71,18 @@ export const VIDEOS_COPY: Record<Lang, Videos> = {
     heading: 'فكرة كل يوم *لتقود نفسك.*',
     subtitle:
       'أدوات قصيرة وعملية من كتبي: الأهداف، والتوازن، والتركيز، والروتين اليومي الذي يجعل التغيير يدوم. Short جديد كل يوم، وفيديو أطول كل يوم سبت.',
-    note: 'الفيديوهات باللغة الإنجليزية.',
+    note: 'الفيديوهات باللغة الإنجليزية؛ وتقرأ نصّ كل منها بالعربية في صفحته.',
     subscribe: 'اشترك في يوتيوب',
     worksheet: 'ورقة عمل عجلة التوازن المجانية',
     long: { kicker: 'فيديوهات طويلة', heading: 'تعمّق أكثر *كل سبت.*' },
     shorts: {
       kicker: 'Shorts',
-      heading: 'أحدث *الـShorts.*',
+      heading: 'الـShorts حسب *الركيزة.*',
       emptyHeading: 'Shorts جديدة كل يوم.',
       empty: 'تظهر أحدث الفيديوهات هنا تلقائيًا. وحتى ذلك الحين، شاهدها على القناة.',
     },
     channel: 'كل شيء على القناة',
-    footnote: 'تُعرض هنا أحدث ١٥ فيديو. الفيديوهات مستضافة على يوتيوب.',
+    footnote: 'لكل فيديو صفحته الخاصة هنا مع نصّه. الفيديوهات مستضافة على يوتيوب.',
   },
 };
 

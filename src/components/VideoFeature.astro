@@ -15,16 +15,20 @@ interface Props {
   category?: string;
   class?: string;
   lang?: Lang;
+  /** A Short: a 9:16 player. */
+  vertical?: boolean;
+  /** The title and "watch on YouTube" line under the player (off where the page already has both). */
+  caption?: boolean;
 }
 
-const { title, url, category, class: className = '', lang = 'en' } = Astro.props;
+const { title, url, category, class: className = '', lang = 'en', vertical = false, caption = true } = Astro.props;
 const ui = ARTICLE_UI[lang];
 const id = url.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/)?.[1];
 ---
 
 {id ? (
   <figure class={`video-feature ${className}`} data-video-id={id}>
-    <div class="relative aspect-video w-full overflow-hidden bg-ink">
+    <div class:list={['relative w-full overflow-hidden bg-ink', vertical ? 'aspect-[9/16]' : 'aspect-video']}>
       <a
         href={url}
         target="_blank"
@@ -39,10 +43,10 @@ const id = url.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/)?.
         </span>
       </a>
     </div>
-    <figcaption class="mt-3 flex flex-wrap items-baseline justify-between gap-2 text-sm text-meta">
+    {caption && <figcaption class="mt-3 flex flex-wrap items-baseline justify-between gap-2 text-sm text-meta">
       <span>{category ? `${category} · ` : ''}{title}</span>
       <a href={url} target="_blank" rel="noopener noreferrer" class="underline underline-offset-2">{ui.watchOnYouTube}</a>
-    </figcaption>
+    </figcaption>}
   </figure>
 ) : (
   <p class={className}><a href={url} target="_blank" rel="noopener noreferrer">{title}</a></p>

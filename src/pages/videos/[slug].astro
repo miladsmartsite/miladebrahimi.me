@@ -1,0 +1,8 @@
+---
+import VideoPage from '@components/pages/VideoPage.astro';
+import { videoPaths } from '@lib/video-paths';
+
+export const getStaticPaths = () => videoPaths('en');
+---
+
+<VideoPage {...Astro.props} lang="en" />

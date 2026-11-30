@@ -1,9 +1,10 @@
 ---
 /**
- * /videos, shared by English, /fa/ and /ar/: Shorts and long videos straight
- * from the YouTube channel feed, refreshed by the hourly scheduled build.
- * The videos are English; on Persian/Arabic pages the cards render left to
- * right under a short note. Copy in src/i18n/lists.ts.
+ * /videos, shared by English, /fa/ and /ar/: every video since the relaunch
+ * (archive + YouTube feed, refreshed by the hourly scheduled build), long
+ * videos first, then the Shorts grouped by pillar (roadmap 29). Each card
+ * opens the video's page on this site (roadmap 25). Copy in
+ * src/i18n/lists.ts.
  */
 import BaseLayout from '@layouts/BaseLayout.astro';
 import PageHero from '@components/PageHero.astro';
@@ -11,9 +12,11 @@ import Section from '@components/Section.astro';
 import Button from '@components/Button.astro';
 import VideoCard from '@components/VideoCard.astro';
 import { getVideos } from '@lib/youtube';
-import { SITE, YOUTUBE } from '@lib/site';
+import { SITE, PILLARS, YOUTUBE } from '@lib/site';
 import { VIDEOS_COPY } from '../../i18n/lists';
-import { worksheetHref, type Lang } from '../../i18n/locales';
+import { HOME_COPY } from '../../i18n/home';
+import { VIDEO_TEXT } from '../../i18n/videos';
+import { worksheetHref, localize, digits, type Lang } from '../../i18n/locales';
 
 interface Props {
   lang?: Lang;
@@ -21,11 +24,16 @@ interface Props {
 
 const { lang = 'en' } = Astro.props;
 const t = VIDEOS_COPY[lang];
-const enBlock = lang === 'en' ? {} : { lang: 'en', dir: 'ltr' };
 
 const videos = await getVideos();
 const shorts = videos.filter((v) => v.short);
 const long = videos.filter((v) => !v.short);
+const groups = PILLARS.map((p, i) => ({
+  key: p.key,
+  title: lang === 'en' ? p.title : HOME_COPY[lang].pillars.items[i].title,
+  videos: shorts.filter((v) => v.pillar === p.key),
+})).filter((g) => g.videos.length > 0);
+const nameOf = (v: (typeof videos)[number]) => (lang === 'en' ? v.title : (VIDEO_TEXT[lang][v.slug]?.title ?? v.title));
 
 const listSchema =
   videos.length > 0
@@ -36,12 +44,12 @@ const listSchema =
           position: i + 1,
           item: {
             '@type': 'VideoObject',
-            name: v.title,
+            name: nameOf(v),
             description: v.description || v.title,
             thumbnailUrl: v.thumbnail,
             uploadDate: v.published.toISOString(),
             embedUrl: `https://www.youtube.com/embed/${v.id}`,
-            url: v.url,
+            url: new URL(localize(`/videos/${v.slug}/`, lang), SITE.url).toString(),
             author: { '@id': `${SITE.url}/#person` },
           },
         })),
@@ -60,17 +68,35 @@ const listSchema =
 
   {long.length > 0 && (
     <Section tone="dark" kicker={t.long.kicker} heading={t.long.heading} width="wide">
-      <div class="grid gap-x-8 gap-y-12 md:grid-cols-2" {...enBlock}>
-        {long.map((video) => <VideoCard video={video} source="videos-long" />)}
+      <div class="grid gap-x-8 gap-y-12 md:grid-cols-2">
+        {long.map((video) => <VideoCard video={video} source="videos-long" lang={lang} />)}
       </div>
     </Section>
   )}
 
   <Section tone="dark" kicker={t.shorts.kicker} heading={shorts.length > 0 ? t.shorts.heading : t.shorts.emptyHeading} width="wide">
     {shorts.length > 0 ? (
-      <div class="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-5" {...enBlock}>
-        {shorts.map((video) => <VideoCard video={video} source="videos-short" />)}
-      </div>
+      <>
+        {groups.length > 1 && (
+          <nav class="-mt-4 mb-12 flex flex-wrap gap-2" aria-label={t.shorts.kicker}>
+            {groups.map((g) => (
+              <a href={`#${g.key}`} class="border border-on-dark-line px-3 py-1.5 text-sm text-paper transition-colors hover:border-accent hover:text-accent">
+                {g.title} <span class="text-on-dark-muted">{digits(String(g.videos.length), lang)}</span>
+              </a>
+            ))}
+          </nav>
+        )}
+        <div class="space-y-16">
+          {groups.map((g) => (
+            <div id={g.key} class="scroll-mt-24">
+              <h3 class="mb-6 border-t border-on-dark-line pt-6 font-display text-2xl font-extrabold tracking-[-0.03em]">{g.title}</h3>
+              <div class="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-5">
+                {g.videos.map((video) => <VideoCard video={video} source="videos-short" lang={lang} />)}
+              </div>
+            </div>
+          ))}
+        </div>
+      </>
     ) : (
       <p class="max-w-xl text-lg text-on-dark-muted">{t.shorts.empty}</p>
     )}

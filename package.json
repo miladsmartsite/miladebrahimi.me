@@ -22,7 +22,8 @@
     "images": "node scripts/image-variants.mjs",
     "check:a11y": "node scripts/check-a11y.mjs",
     "check:live": "node scripts/live-check.mjs",
-    "check:external": "node scripts/check-external-links.mjs"
+    "check:external": "node scripts/check-external-links.mjs",
+    "videos:archive": "node --experimental-strip-types scripts/archive-videos.ts"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",

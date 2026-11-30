@@ -8,6 +8,9 @@
  *                                 GitHub shows them as warnings; never fails)
  *   npm run translations:mark     after updating the translations, records
  *                                 the current English as translated
+ *
+ * It also lists archived videos (src/data/videos.json) that have no Persian
+ * or Arabic text yet in src/i18n/videos.ts (roadmap 27).
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -56,5 +59,21 @@ if (!stale.length) {
   for (const s of stale) {
     const msg = `${s.key} changed since it was translated. Update ${s.into.join(' and ')}, then run npm run translations:mark.`;
     console.log(ci ? `::warning title=Translation out of date::${msg}` : `stale: ${msg}`);
+  }
+}
+
+// Videos without a Persian or Arabic text: their pages stay English-only until translated.
+const videos = JSON.parse(readFileSync(join(root, 'src', 'data', 'videos.json'), 'utf8'));
+const videoText = readFileSync(join(root, 'src', 'i18n', 'videos.ts'), 'utf8');
+const textStart = videoText.indexOf('export const VIDEO_TEXT');
+const arStart = videoText.indexOf('\n  ar: {', textStart);
+const sections = { fa: videoText.slice(textStart, arStart), ar: videoText.slice(arStart) };
+const untranslated = videos.filter((v) => !sections.fa.includes(`'${v.slug}':`) || !sections.ar.includes(`'${v.slug}':`));
+if (!untranslated.length) {
+  console.log(`translations: all ${videos.length} archived videos have Persian and Arabic text.`);
+} else {
+  for (const v of untranslated) {
+    const msg = `/videos/${v.slug}/ has no Persian and Arabic text yet. Add it to src/i18n/videos.ts (VIDEO_TEXT.fa and .ar).`;
+    console.log(ci ? `::warning title=Video not translated::${msg}` : `untranslated: ${msg}`);
   }
 }

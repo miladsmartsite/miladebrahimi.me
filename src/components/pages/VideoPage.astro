@@ -1,0 +1,169 @@
+---
+/**
+ * One video's page (roadmap 25), shared by /videos/<slug>/ and, once the
+ * video has a Persian and Arabic text (src/i18n/videos.ts), /fa/ and /ar/.
+ * The player loads only on play (VideoFeature); the page itself carries
+ * the idea in words, its source in the book, a tool to try it, and more
+ * videos from the same pillar. Text format: see src/i18n/videos.ts.
+ */
+import BaseLayout from '@layouts/BaseLayout.astro';
+import VideoFeature from '@components/VideoFeature.astro';
+import VideoCard from '@components/VideoCard.astro';
+import Section from '@components/Section.astro';
+import Button from '@components/Button.astro';
+import type { Video } from '@lib/youtube';
+import { SITE, PERSON_ID, PILLARS, YOUTUBE } from '@lib/site';
+import { VIDEO_PAGE, VIDEO_TEXT } from '../../i18n/videos';
+import { VIDEOS_COPY, IDEAS_COPY } from '../../i18n/lists';
+import { HOME_COPY } from '../../i18n/home';
+import { DATE_LOCALE } from '../../i18n/dates';
+import { localize, type Lang } from '../../i18n/locales';
+
+interface Props {
+  video: Video;
+  /** Every video, newest first (for "more on this pillar"). */
+  videos: Video[];
+  lang?: Lang;
+}
+
+const { video, videos, lang = 'en' } = Astro.props;
+const en = lang === 'en';
+const ui = VIDEO_PAGE[lang];
+const words = en ? video : (VIDEO_TEXT[lang][video.slug] ?? video);
+const title = words.title;
+const text = words.text;
+const source = words.source ?? video.source;
+const firstParagraph = text.split(/\n\s*\n/)[0].replace(/\s+/g, ' ').trim();
+const description = firstParagraph.length > 160 ? `${firstParagraph.slice(0, 157).replace(/\s+\S*$/, '')}…` : firstParagraph;
+
+const pillarIndex = PILLARS.findIndex((p) => p.key === video.pillar);
+const pillarTitle = en ? PILLARS[pillarIndex].title : HOME_COPY[lang].pillars.items[pillarIndex].title;
+const date = video.published.toLocaleDateString(DATE_LOCALE[lang], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Muscat' });
+const related = video.related && ui.related[video.related] ? { href: localize(video.related, lang), label: ui.related[video.related] } : undefined;
+// Same pillar; a Short's page shows Shorts only, so the row stays one shape.
+const more = videos.filter((v) => v.id !== video.id && v.pillar === video.pillar && (!video.short || v.short)).slice(0, 4);
+
+// The text as blocks: paragraphs, numbered lists and chapters, each with an optional heading line.
+const NUM = '[0-9۰-۹٠-٩]';
+const isItem = (l: string) => new RegExp(`^${NUM}+\\.\\s`).test(l);
+const isChapter = (l: string) => new RegExp(`^${NUM}+:${NUM}{2}\\s`).test(l);
+type Block = { heading?: string; kind: 'p' | 'ol' | 'chapters'; lines: string[] };
+const blocks: Block[] = text
+  .split(/\n\s*\n/)
+  .map((chunk) => chunk.split('\n').map((l) => l.trim()).filter(Boolean))
+  .filter((lines) => lines.length > 0)
+  .map((lines) => {
+    const rest = lines.slice(1);
+    if (lines.every(isChapter)) return { kind: 'chapters', lines };
+    if (lines.every(isItem)) return { kind: 'ol', lines: lines.map((l) => l.replace(new RegExp(`^${NUM}+\\.\\s*`), '')) };
+    if (rest.length && rest.every(isChapter)) return { heading: lines[0].replace(/:$/, ''), kind: 'chapters', lines: rest };
+    if (rest.length && rest.every(isItem)) return { heading: lines[0].replace(/:$/, ''), kind: 'ol', lines: rest.map((l) => l.replace(new RegExp(`^${NUM}+\\.\\s*`), '')) };
+    return { kind: 'p', lines: [lines.join(' ')] };
+  });
+const chapter = (line: string) => {
+  const m = line.match(/^(\S+)\s+(.*)$/);
+  return m ? { time: m[1], label: m[2] } : { time: '', label: line };
+};
+
+const pageUrl = new URL(localize(`/videos/${video.slug}/`, lang), SITE.url).toString();
+const videoSchema = {
+  '@type': 'VideoObject',
+  name: title,
+  description: firstParagraph || title,
+  ...(en ? {} : { inLanguage: 'en' }),
+  thumbnailUrl: video.thumbnail,
+  uploadDate: video.published.toISOString(),
+  embedUrl: `https://www.youtube.com/embed/${video.id}`,
+  url: pageUrl,
+  author: { '@id': PERSON_ID },
+};
+const breadcrumbSchema = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: en ? 'Home' : IDEAS_COPY[lang].home, item: new URL(localize('/', lang), SITE.url).toString() },
+    { '@type': 'ListItem', position: 2, name: VIDEOS_COPY[lang].title, item: new URL(localize('/videos/', lang), SITE.url).toString() },
+    { '@type': 'ListItem', position: 3, name: title },
+  ],
+};
+---
+
+<BaseLayout title={title} description={description} lang={lang} structuredData={[videoSchema, breadcrumbSchema]}>
+  <article class="on-paper bg-paper text-ink">
+    <!--
+      A Short: the player beside the title and text. A long video: title,
+      then the player at full width, then the text.
+    -->
+    <div class:list={['mx-auto grid px-5 pt-10 pb-16 sm:px-8 sm:pt-14 lg:pb-24', video.short ? 'max-w-(--container-wide) gap-x-14 gap-y-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr]' : 'max-w-(--container-content) gap-y-10']}>
+      <div class:list={['min-w-0', video.short ? 'order-2 lg:order-none lg:col-span-8' : '']}>
+        <p class="label text-meta">
+          <a href={localize('/videos/', lang)} class="hover:text-accent-ink">{VIDEOS_COPY[lang].title}</a>
+          <span aria-hidden="true"> / </span>
+          <a href={`${localize('/videos/', lang)}#${video.pillar}`} class="text-accent-ink">{pillarTitle}</a>
+        </p>
+        <h1 class="mt-5 font-display text-[2.1rem] leading-[1.05] font-extrabold tracking-[-0.04em] sm:text-5xl">{title}</h1>
+        <ul class="label mt-5 flex flex-wrap gap-x-5 gap-y-1 text-meta">
+          <li>{video.short ? ui.short : ui.video}</li>
+          <li><time datetime={video.published.toISOString()}>{date}</time></li>
+        </ul>
+        {ui.note && <p class="mt-5 border-s-2 border-accent-ink ps-3 text-sm text-meta">{ui.note}</p>}
+      </div>
+
+      <div class:list={[video.short ? 'order-1 mx-auto w-full max-w-[22rem] lg:order-none lg:col-span-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mx-0' : '']}>
+        <VideoFeature title={title} url={video.url} lang={lang} vertical={video.short} caption={false} />
+      </div>
+
+      <div class:list={['min-w-0', video.short ? 'order-3 lg:order-none lg:col-span-8' : '']}>
+        <div class="video-text max-w-(--container-prose) space-y-5 text-lg leading-relaxed text-body">
+          {blocks.map((b) => (
+            <>
+              {b.heading && <p class="label pt-2 text-ink">{b.heading}</p>}
+              {b.kind === 'p' && <p>{b.lines[0]}</p>}
+              {b.kind === 'ol' && (
+                <ol class="list-decimal space-y-2 ps-6 marker:font-bold marker:text-accent-ink">
+                  {b.lines.map((l) => <li>{l}</li>)}
+                </ol>
+              )}
+              {b.kind === 'chapters' && (
+                <ol class="divide-y divide-line border-y border-line text-base">
+                  {b.lines.map((l) => {
+                    const c = chapter(l);
+                    return (
+                      <li class="flex gap-4 py-2">
+                        <span class="w-12 shrink-0 font-semibold text-meta tabular-nums" dir="ltr">{c.time}</span>
+                        <span>{c.label}</span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+            </>
+          ))}
+        </div>
+
+        {source && (
+          <p class="mt-8 border-t border-line pt-5 text-sm text-meta">
+            <span class="label me-2 text-ink">{ui.fromBook}</span>
+            <a href={localize('/books/', lang)} class="underline underline-offset-2 hover:text-accent-ink">{source}</a>
+          </p>
+        )}
+
+        <div class="mt-8 flex flex-wrap gap-3">
+          {related && <Button href={related.href} variant="dark" arrow data-cta="video-page-try">{related.label}</Button>}
+          <Button href={video.url} external variant="secondary" data-cta="video-page-youtube">{ui.watch}</Button>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  {more.length > 0 && (
+    <Section tone="dark" kicker={pillarTitle} heading={ui.more(pillarTitle)} width="wide">
+      <div class="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
+        {more.map((v) => <VideoCard video={v} source="video-page-more" lang={lang} />)}
+      </div>
+      <div class="mt-12 flex flex-wrap gap-3">
+        <Button href={localize('/videos/', lang)} variant="secondary" data-cta="video-page-all">{ui.all}</Button>
+        <Button href={YOUTUBE.subscribeUrl} external arrow data-cta="video-page-subscribe">{VIDEOS_COPY[lang].subscribe}</Button>
+      </div>
+    </Section>
+  )}
+</BaseLayout>

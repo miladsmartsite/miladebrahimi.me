@@ -4,6 +4,8 @@
  * paths that already have a Persian and Arabic version. Everything else
  * stays English, and links to it from a translated page are marked "EN".
  */
+import { VIDEO_TEXT } from './videos';
+
 export type Lang = 'en' | 'fa' | 'ar';
 
 export const LANGS: Record<Lang, { dir: 'ltr' | 'rtl'; label: string; short: string; prefix: string; hreflang: string }> = {
@@ -30,6 +32,13 @@ const faArticles = articleIds('fa');
 const arArticles = articleIds('ar');
 export const TRANSLATED_ARTICLES: string[] = [...faArticles].filter((id) => arArticles.has(id));
 
+/**
+ * Videos with a Persian and an Arabic text (src/i18n/videos.ts): their
+ * /videos/<slug>/ pages are translated (roadmap 27). Other videos have an
+ * English page only.
+ */
+export const TRANSLATED_VIDEOS: string[] = Object.keys(VIDEO_TEXT.fa).filter((slug) => slug in VIDEO_TEXT.ar);
+
 /** Sections where every page under the path has fa and ar versions. */
 export const TRANSLATED_SECTIONS = ['/about/work/'] as const;
 
@@ -38,7 +47,8 @@ export function isTranslated(path: string): boolean {
   return (
     (TRANSLATED as readonly string[]).includes(p) ||
     TRANSLATED_SECTIONS.some((s) => p.startsWith(s)) ||
-    TRANSLATED_ARTICLES.some((id) => p === `/ideas/${id}/`)
+    TRANSLATED_ARTICLES.some((id) => p === `/ideas/${id}/`) ||
+    TRANSLATED_VIDEOS.some((slug) => p === `/videos/${slug}/`)
   );
 }
 

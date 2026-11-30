@@ -40,6 +40,13 @@ for (const file of fs.readdirSync(articlesDir)) {
   for (const prefix of ['', '/fa', '/ar']) lastmodByPath.set(`${prefix}/ideas/${id}/`, date.toISOString());
 }
 
+// Roadmap 25: each archived video's page gets its upload date.
+/** @type {{ slug: string, published: string }[]} */
+const archivedVideos = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src/data/videos.json'), 'utf-8'));
+for (const video of archivedVideos) {
+  for (const prefix of ['', '/fa', '/ar']) lastmodByPath.set(`${prefix}/videos/${video.slug}/`, new Date(video.published).toISOString());
+}
+
 // Every URL the site has ever published keeps working after the November
 // 2026 restructure (Start here · Videos · Ideas · Books · Coaching · About).
 // Static output turns each into a small page with a canonical link and an

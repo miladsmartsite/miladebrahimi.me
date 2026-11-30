@@ -1,6 +1,6 @@
 /**
  * Persian and Arabic typography, checked in every translated string
- * (src/i18n dictionaries) and every translated article:
+ * (src/i18n dictionaries, video texts included) and every translated article:
  *   - Persian uses ی and ک (not Arabic ي and ك); Arabic uses ي and ك and
  *     none of the Persian-only letters (ی ک گ پ چ ژ)
  *   - Persian/Arabic punctuation (، ؛ ؟) instead of Latin , ; ? between
@@ -10,6 +10,8 @@
  *   - Persian «می»/«نمی» prefixes joined with a zero-width non-joiner, not a
  *     space (می‌شود, not می شود)
  *   - no double spaces
+ *   - "Self‑Coaching" with a non-breaking hyphen (U+2011), so the book title
+ *     never breaks across lines in right-to-left text (roadmap 48)
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -28,6 +30,7 @@ function texts(lang: 'fa' | 'ar'): Text[] {
   for (const [path, text] of leaves(projects)) out.push({ where: `PROJECTS_I18N.${lang}.${path}`, text });
   const diagrams = (dicts.DIAGRAMS as Record<string, unknown> | undefined)?.[lang];
   if (diagrams) for (const [path, text] of leaves(diagrams)) out.push({ where: `DIAGRAMS.${lang}.${path}`, text });
+  for (const [path, text] of leaves((dicts.VIDEO_TEXT as Record<string, unknown>)[lang])) out.push({ where: `VIDEO_TEXT.${lang}.${path}`, text });
   const dir = join(root, 'src/content/articles-i18n', lang);
   for (const f of readdirSync(dir).filter((x) => x.endsWith('.md'))) {
     readFileSync(join(dir, f), 'utf8')
@@ -52,12 +55,14 @@ const rules: Record<'fa' | 'ar', { name: string; re: RegExp; raw?: boolean }[]> 
     { name: 'Latin comma, semicolon or question mark (use ، ؛ ؟)', re: new RegExp(`${ARABIC_SCRIPT}\\s*[,;?]|[,;?]\\s*${ARABIC_SCRIPT}`) },
     { name: 'Latin digits in Persian text (use ۰–۹)', re: new RegExp(`${ARABIC_SCRIPT}[^\\S\\n]*[0-9]|[0-9][^\\S\\n]*${ARABIC_SCRIPT}`) },
     { name: 'می/نمی with a space instead of a zero-width non-joiner', re: /(^|[\s«(])ن?می (?=[؀-ۿ])/ },
+    { name: 'Self-Coaching with a plain hyphen (use the non-breaking ‑, U+2011)', re: /Self-Coaching/, raw: true },
     { name: 'double space', re: /\S {2,}\S/, raw: true },
   ],
   ar: [
     { name: 'Persian letters in Arabic (ی ک گ پ چ ژ)', re: /[یکگپچژ]/ },
     { name: 'Latin comma, semicolon or question mark (use ، ؛ ؟)', re: new RegExp(`${ARABIC_SCRIPT}\\s*[,;?]|[,;?]\\s*${ARABIC_SCRIPT}`) },
     { name: 'Latin digits in Arabic text (use ٠–٩)', re: new RegExp(`${ARABIC_SCRIPT}[^\\S\\n]*[0-9]|[0-9][^\\S\\n]*${ARABIC_SCRIPT}`) },
+    { name: 'Self-Coaching with a plain hyphen (use the non-breaking ‑, U+2011)', re: /Self-Coaching/, raw: true },
     { name: 'double space', re: /\S {2,}\S/, raw: true },
   ],
 };

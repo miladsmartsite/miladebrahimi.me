@@ -1,22 +1,32 @@
 ---
 /**
- * One video, linking out to YouTube (no embedded player: faster pages and
- * no third-party player until the visitor chooses to watch). Shorts are
- * 9:16; the hqdefault thumbnail of a Short is the vertical frame centred
- * in a 4:3 image, so `object-cover` in a 9:16 box shows exactly that frame.
+ * One video, linking to its page on this site (/videos/<slug>/, roadmap
+ * 25), where it plays. On Persian/Arabic pages the title is translated when
+ * the video has a translation (src/i18n/videos.ts); otherwise the card is
+ * marked English and links to the English page. Shorts are 9:16; the
+ * hqdefault thumbnail of a Short is the vertical frame centred in a 4:3
+ * image, so `object-cover` in a 9:16 box shows exactly that frame.
  */
 import type { Video } from '@lib/youtube';
+import { VIDEO_TEXT } from '../i18n/videos';
+import { DATE_LOCALE } from '../i18n/dates';
+import { localize, type Lang } from '../i18n/locales';
 
 interface Props {
   video: Video;
   source: string;
+  lang?: Lang;
 }
 
-const { video, source } = Astro.props;
-const date = video.published.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Muscat' });
+const { video, source, lang = 'en' } = Astro.props;
+const translated = lang === 'en' ? undefined : VIDEO_TEXT[lang][video.slug];
+const english = lang !== 'en' && !translated;
+const title = translated?.title ?? video.title;
+const dateLang = english ? 'en' : lang;
+const date = video.published.toLocaleDateString(DATE_LOCALE[dateLang], { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Muscat' });
 ---
 
-<a href={video.url} target="_blank" rel="noopener noreferrer" data-cta={`video-${source}`} class="group/video block min-w-0">
+<a href={localize(`/videos/${video.slug}/`, lang)} data-cta={`video-${source}`} class="group/video block min-w-0" {...(english ? { lang: 'en', dir: 'ltr' } : {})}>
   <div class:list={['relative overflow-hidden bg-ink-soft', video.short ? 'aspect-[9/16]' : 'aspect-video']}>
     <img
       src={video.thumbnail}
@@ -27,10 +37,10 @@ const date = video.published.toLocaleDateString('en-GB', { day: 'numeric', month
       height="360"
       class="h-full w-full object-cover transition-transform duration-(--duration-base) group-hover/video:scale-[1.03]"
     />
-    <span class="label absolute bottom-0 start-0 bg-ink px-2.5 py-1.5 text-[10px] text-paper">{video.short ? 'Short' : 'Video'}</span>
+    <span class="label absolute bottom-0 start-0 bg-ink px-2.5 py-1.5 text-[10px] text-paper" lang="en">{video.short ? 'Short' : 'Video'}</span>
   </div>
   <p class="mt-3 font-display text-[17px] leading-snug font-bold tracking-[-0.015em] text-paper transition-colors group-hover/video:text-accent">
-    {video.title}
+    {title}
   </p>
   <p class="label mt-2 text-[11px] text-on-dark-muted"><time datetime={video.published.toISOString()}>{date}</time></p>
 </a>
