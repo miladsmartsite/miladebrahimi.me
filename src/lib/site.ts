@@ -400,7 +400,7 @@ export const CV = {
  * HTML-tag method; the property is already verified another way.
  */
 export const ANALYTICS = {
-  gaMeasurementId: '',
+  gaMeasurementId: 'G-53Y9C6S3WS',
   domain: 'miladebrahimi.me',
   googleSiteVerification: '',
 } as const;
