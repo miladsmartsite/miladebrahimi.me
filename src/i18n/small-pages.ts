@@ -290,11 +290,11 @@ export const SEARCH_COPY: Record<Lang, Search> = {
     noscript: 'Search needs JavaScript. Everything is also linked from the menu and the Ideas page.',
   },
   fa: {
-    title: 'جستجو',
-    description: 'جستجو در مقاله‌ها، ابزارها و صفحه‌های miladebrahimi.me.',
-    kicker: 'جستجو',
+    title: 'جست‌وجو',
+    description: 'جست‌وجو در مقاله‌ها، ابزارها و صفحه‌های miladebrahimi.me.',
+    kicker: 'جست‌وجو',
     heading: 'یک ایده، یک ابزار یا یک *صفحه* پیدا کن.',
-    noscript: 'جستجو به JavaScript نیاز دارد. همه چیز از منو و صفحهٔ ایده‌ها هم در دسترس است.',
+    noscript: 'جست‌وجو به JavaScript نیاز دارد. همه چیز از منو و صفحهٔ ایده‌ها هم در دسترس است.',
   },
   ar: {
     title: 'البحث',

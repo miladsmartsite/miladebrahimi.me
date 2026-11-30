@@ -89,7 +89,7 @@ export const UI: Record<Lang, UI> = {
       workResume: 'سوابق و رزومه',
       contact: 'تماس',
       privacy: 'حریم خصوصی',
-      search: 'جستجو',
+      search: 'جست‌وجو',
       email: 'ایمیل',
       place: 'مسقط، عمان',
       tagline: 'زمانت را مهندسی کن · خودت را کوچ کن · در تعادل زندگی کن',
