@@ -7,7 +7,8 @@
  * copies of the site are never counted. Every pageview carries the page
  * language as GA4's built-in "Content group" (en / fa / ar), so reports can
  * be split by language with no custom setup. Google signals and ad
- * personalization are off.
+ * personalization are off. The scores in a shared Balance Wheel link
+ * (?s=…) are removed from the page address and referrer sent to Google.
  */
 import { ANALYTICS, gaMeasurementId } from '@lib/site';
 import { langOf } from '../i18n/locales';
@@ -24,7 +25,13 @@ const boot = `(function () {
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { window.dataLayer.push(arguments); };
   window.gtag('js', new Date());
-  window.gtag('config', '${gaId}', { content_group: '${lang}', allow_google_signals: false, allow_ad_personalization_signals: false });
+  // A shared Balance Wheel link carries its scores (?s=7-5-6-…); they never go to Google.
+  var clean = function (href) {
+    try { var u = new URL(href); if (u.hostname.replace(/^www\\./, '') !== domain) return href; u.searchParams.delete('s'); return u.toString(); } catch (e) { return ''; }
+  };
+  var config = { content_group: '${lang}', page_location: clean(location.href), allow_google_signals: false, allow_ad_personalization_signals: false };
+  if (document.referrer) config.page_referrer = clean(document.referrer);
+  window.gtag('config', '${gaId}', config);
 })();`;
 ---
 
