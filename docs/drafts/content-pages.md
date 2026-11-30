@@ -1,7 +1,8 @@
 # پیش‌نویس صفحه‌های محتوایی (برای بازبینی میلاد)
 
 این فایل **روی سایت نیست**. پیش‌نویس سه دسته صفحه از نقشهٔ توسعه است:
-پرسش‌های پرتکرار (۲۰)، صفحهٔ هر کتاب (۲۱) و صفحهٔ هر ستون (۱۸).
+پرسش‌های پرتکرار (۲۰)، صفحهٔ هر کتاب (۲۱)، صفحهٔ هر ستون (۱۸)، واژه‌نامه (۱۹)
+و کیت رسانه‌ای (۲۴).
 
 - همهٔ متن‌ها فقط از چیزهایی ساخته شده‌اند که همین حالا روی سایت هست یا
   در مقالهٔ ۴۰ روزه آمده (که خودت تأیید کرده‌ای). هیچ عدد، قیمت یا ادعای
@@ -148,3 +149,105 @@ most right now. Balance is personal: you define what it means to you.
 **Book:** The Balance Book (Persian, 2018)
 
 **[از میلاد: این معرفی‌های دوخطی درست‌اند؟ برای هر ستون یک ویدیوی مشخص را جلو بگذاریم؟]**
+
+---
+
+## D. Glossary (/glossary/, one short entry per idea)
+
+Every definition is from Self-Coaching Blueprint as quoted in the 40-day
+article, with its page. Each entry links to the tool or video that uses it.
+On the site each would be one anchor on a single page (/glossary/#balance-wheel),
+so the articles and videos can link straight to a term.
+
+**Balance Wheel.** A self-assessment of eight areas of life, each scored from
+1 to 10; connect the points and the flat spots show where life isn't turning
+smoothly (pp. 49–67). *Tool:* Balance Wheel · worksheet.
+
+**The eight areas.** Business, finance, lifestyle, health, relationships,
+social, mental and spiritual (p. 49).
+
+**The three patterns.** Three ways to choose where to focus after scoring the
+wheel: *balance* (the lowest score you're motivated to raise), *intention*
+(where you want to spend your time and effort for forty days) and
+*aggression* (what's most crucial right now) (p. 67).
+
+**The three barriers.** What the mind puts up when you start something new:
+a superficial view, a negative view and inaction (p. 22). *Video:* Why You
+Can't Change Your Life.
+
+**Role models.** The exercise for finding core values: five people you admire,
+then three, ten qualities each, and the three traits they share (pp. 39–42).
+*Tool:* Core values.
+
+**Pain and pleasure.** Two columns: what you don't want, and what you'd like
+to experience instead; cross out the pain and aim at the alternative (p. 75).
+*Tool:* Decide what you want.
+
+**Goal bowl.** When there are more than three goals, hold them as one bowl
+under a main goal (p. 77).
+
+**Forty-day goal.** A goal of forty days or less; each one reached builds
+confidence for bigger goals (p. 78).
+
+**Micro-action.** The small daily action that moves a goal forward, e.g.
+walking thirty minutes about five days a week (pp. 78–80). *Tool:* 40-day plan.
+
+**Daily balance page.** The page where each micro-action has its own symbol,
+so it stays in front of you every day (p. 80).
+
+**Morning balance.** On waking: what you'd like to experience today, your
+focus, and the three tasks with the biggest impact (pp. 89–91).
+
+**Night questions.** Before bed: "What score would I give myself today?" and
+"How can I get a better score tomorrow?" (p. 93).
+
+**Ten-point day.** The book's template for scoring a day: below 3, minimal
+effort; 3 to 6, commendable; 6 to 10, on the path to progress (pp. 97–98).
+
+**Time engineering.** Treating a week like a structure that can be designed,
+measured and improved (About page, in Milad's words).
+
+**[از میلاد: این فهرست کامل است؟ اصطلاحی از کتاب‌های Time Engineering یا The Balance Book هست که باید اضافه شود؟]**
+
+---
+
+## E. Media kit (/media/)
+
+For interviews, podcasts and event organisers. Everything here is from the
+About page and site facts already published.
+
+**Short bio (about 40 words):**
+Milad Ebrahimi is a productivity coach, author and international trainer,
+and the founder of ME Academy. For more than ten years he has coached people
+on time, goals and balance. His books include Self-Coaching Blueprint. He
+lives in Muscat, Oman.
+
+**Long bio (about 130 words):**
+Milad Ebrahimi is a productivity coach, author and international trainer,
+and the founder of ME Academy (Milad Ebrahimi Academy). For more than ten
+years he has coached people on the same few questions: where does my time
+go, what do I actually want, and why does my life feel out of balance? The
+answers became three books: Time Engineering, The Balance Book and
+Self-Coaching Blueprint. A civil engineer by background, he treats a week
+like a structure that can be designed, measured and improved; years in
+marketing and operations roles taught him that most problems are system
+problems. He shares one practical idea from his books every day on YouTube
+and is building ME.Coach, an app that turns the book's tools into a daily
+habit. He lives and works in Muscat, Oman.
+
+**Topics he speaks on:** time engineering; goals that work; self-coaching
+for leaders; the Balance Wheel.
+
+**Photos:** the current portrait (up to 960 px wide, plus the original JPEG).
+**[از میلاد: عکس با کیفیت چاپ؟ نام عکاس برای ذکر منبع؟ عکس از سخنرانی یا کارگاه؟]**
+
+**Logo:** the ME monogram and the "Milad Ebrahimi" wordmark, light and dark.
+**[از میلاد: آیا فایل لوگو را آزادانه برای رسانه‌ها بگذاریم؟]**
+
+**Languages for interviews:** **[از میلاد: انگلیسی و فارسی؟ عربی؟]**
+
+**Contact:** the Contact page (email and LinkedIn).
+
+The page would be in three languages, like the rest of the site, with the
+bios translated.
+
