@@ -17,7 +17,7 @@ export const LANGS: Record<Lang, { dir: 'ltr' | 'rtl'; label: string; short: str
 export const LANG_ORDER: Lang[] = ['en', 'fa', 'ar'];
 
 /** English paths that have fa and ar versions. Add a path here when its pages ship. */
-export const TRANSLATED = ['/', '/about/', '/about/resume/', '/balance-wheel/', '/books/', '/coaching/', '/contact/', '/ideas/', '/newsletter/', '/privacy/', '/videos/', '/worksheet/', '/forty-days/', '/values/', '/goals/', '/search/'] as const;
+export const TRANSLATED = ['/', '/about/', '/about/resume/', '/balance-wheel/', '/books/', '/coaching/', '/contact/', '/ideas/', '/newsletter/', '/privacy/', '/videos/', '/worksheet/', '/forty-days/', '/values/', '/goals/', '/search/', '/faq/', '/glossary/', '/media/', '/ideas/time-engineering/', '/ideas/self-coaching/', '/ideas/balance/'] as const;
 
 /**
  * Articles that have both a Persian and an Arabic translation
@@ -40,7 +40,7 @@ export const TRANSLATED_ARTICLES: string[] = [...faArticles].filter((id) => arAr
 export const TRANSLATED_VIDEOS: string[] = Object.keys(VIDEO_TEXT.fa).filter((slug) => slug in VIDEO_TEXT.ar);
 
 /** Sections where every page under the path has fa and ar versions. */
-export const TRANSLATED_SECTIONS = ['/about/work/'] as const;
+export const TRANSLATED_SECTIONS = ['/about/work/', '/books/'] as const;
 
 export function isTranslated(path: string): boolean {
   const p = normalize(path);

@@ -1,0 +1,107 @@
+---
+/**
+ * One page per pillar (roadmap 18): /ideas/time-engineering/,
+ * /ideas/self-coaching/, /ideas/balance/, and their Persian and Arabic
+ * versions. Gathers what the site already has for the pillar: a short
+ * introduction, its tools, its articles (by topic), its videos (by pillar,
+ * src/data/videos.json) and its book. Copy in src/i18n/reference.ts.
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHero from '@components/PageHero.astro';
+import Section from '@components/Section.astro';
+import Button from '@components/Button.astro';
+import IdeaRow from '@components/IdeaRow.astro';
+import VideoCard from '@components/VideoCard.astro';
+import { getPublishedArticles, getTranslatedArticles } from '@lib/articles';
+import { getVideos } from '@lib/youtube';
+import { SITE, PILLARS, TOPICS } from '@lib/site';
+import { PILLAR_PAGES } from '../../i18n/reference';
+import { VIDEO_PAGE } from '../../i18n/videos';
+import { HOME_COPY } from '../../i18n/home';
+import { IDEAS_COPY } from '../../i18n/lists';
+import { localize, type Lang } from '../../i18n/locales';
+
+type PillarKey = 'time-engineering' | 'self-coaching' | 'balance';
+
+interface Props {
+  pillar: PillarKey;
+  lang?: Lang;
+}
+
+const { pillar, lang = 'en' } = Astro.props;
+const en = lang === 'en';
+const t = PILLAR_PAGES[lang];
+const item = t.items[pillar];
+const index = PILLARS.findIndex((p) => p.key === pillar);
+const title = en ? PILLARS[index].title : HOME_COPY[lang].pillars.items[index].title;
+const topic = TOPICS.find((x) => x.slug === pillar)!;
+
+const articles = (await getPublishedArticles()).filter((a) => a.data.category === topic.title);
+const translations = en ? {} : Object.fromEntries((await getTranslatedArticles(lang)).map(({ article, translation }) => [article.id, translation]));
+const videos = (await getVideos()).filter((v) => v.pillar === pillar);
+const book = (await getCollection('books', ({ data }) => !data.draft && data.pillar === pillar))[0];
+
+const breadcrumbSchema = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: IDEAS_COPY[lang].home, item: new URL(localize('/', lang), SITE.url).toString() },
+    { '@type': 'ListItem', position: 2, name: IDEAS_COPY[lang].title, item: new URL(localize('/ideas/', lang), SITE.url).toString() },
+    { '@type': 'ListItem', position: 3, name: title },
+  ],
+};
+---
+
+<BaseLayout title={title} description={item.description} lang={lang} structuredData={breadcrumbSchema}>
+  <PageHero kicker={t.kicker} title={`*${title}.*`} subtitle={item.intro.join(' ')}>
+    <div class="mt-9 flex flex-wrap gap-3">
+      {item.tools.map((href, i) => (
+        <Button href={localize(href, lang)} variant={i === 0 ? 'primary' : 'secondary'} arrow={i === 0} data-cta={`pillar-${pillar}-tool`}>{VIDEO_PAGE[lang].related[href]}</Button>
+      ))}
+    </div>
+  </PageHero>
+
+  <div class="on-paper bg-paper text-ink">
+    <section class="mx-auto max-w-(--container-content) px-5 py-12 sm:px-8 lg:py-16">
+      <div class="flex items-end justify-between gap-4 border-b-2 border-ink pb-5">
+        <h2 class="font-display text-[2rem] leading-none font-extrabold tracking-[-0.04em] sm:text-4xl">{t.articles}</h2>
+        <a href={localize('/ideas/', lang)} class="text-sm font-semibold text-accent-ink underline underline-offset-4">{t.allIdeas}</a>
+      </div>
+      {articles.length > 0 ? (
+        <div class="divide-y divide-line">
+          {articles.map((article) => <IdeaRow article={article} lang={lang} translation={translations[article.id]} />)}
+        </div>
+      ) : (
+        <p class="py-7 text-body">{t.noArticles}</p>
+      )}
+    </section>
+  </div>
+
+  {videos.length > 0 && (
+    <Section tone="dark" kicker={title} heading={t.videos} width="wide">
+      {videos.some((v) => !v.short) && (
+        <div class="mb-12 grid gap-x-8 gap-y-12 md:grid-cols-2">
+          {videos.filter((v) => !v.short).map((video) => <VideoCard video={video} source={`pillar-${pillar}`} lang={lang} />)}
+        </div>
+      )}
+      <div class="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-5">
+        {videos.filter((v) => v.short).map((video) => <VideoCard video={video} source={`pillar-${pillar}`} lang={lang} />)}
+      </div>
+      <div class="mt-12">
+        <Button href={`${localize('/videos/', lang)}#${pillar}`} variant="secondary" data-cta={`pillar-${pillar}-videos`}>{t.allVideos}</Button>
+      </div>
+    </Section>
+  )}
+
+  {book && (
+    <section class="on-paper bg-paper text-ink">
+      <div class="mx-auto max-w-(--container-content) px-5 py-14 sm:px-8">
+        <p class="label text-accent-ink">{t.book}</p>
+        <a href={localize(`/books/${book.id}/`, lang)} class="group/book mt-4 block" data-cta={`pillar-${pillar}-book`}>
+          <span class="ltr inline-block font-display text-4xl font-extrabold tracking-[-0.04em] transition-colors group-hover/book:text-accent-ink">{book.data.title}</span>
+          <span aria-hidden="true" class="flip-rtl ms-3 inline-block text-3xl text-accent-ink">→</span>
+        </a>
+      </div>
+    </section>
+  )}
+</BaseLayout>

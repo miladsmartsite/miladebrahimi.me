@@ -1,0 +1,11 @@
+---
+import { getCollection } from 'astro:content';
+import BookPage from '@components/pages/BookPage.astro';
+
+export async function getStaticPaths() {
+  const books = await getCollection('books', ({ data }) => !data.draft);
+  return books.map((book) => ({ params: { book: book.id }, props: { book } }));
+}
+---
+
+<BookPage {...Astro.props} lang="fa" />

@@ -1,0 +1,134 @@
+---
+/**
+ * One page per book (roadmap 21): /books/<id>/ and its Persian and Arabic
+ * versions. The /books page stays the overview. Title and subtitle stay in
+ * English (as published); the description is BOOKS_COPY's; what's inside,
+ * tools and links are in src/i18n/reference.ts. The buy button appears
+ * only when BOOK_STORE_URL is set (Self-Coaching Blueprint).
+ */
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Button from '@components/Button.astro';
+import BookCover from '@components/BookCover.astro';
+import { SITE, PERSON_ID, PILLARS, BOOK_STORE_URL } from '@lib/site';
+import { BOOKS_COPY } from '../../i18n/books';
+import { BOOK_PAGES } from '../../i18n/reference';
+import { VIDEO_PAGE } from '../../i18n/videos';
+import { HOME_COPY } from '../../i18n/home';
+import { IDEAS_COPY } from '../../i18n/lists';
+import { digits, localize, type Lang } from '../../i18n/locales';
+
+interface Props {
+  book: CollectionEntry<'books'>;
+  lang?: Lang;
+}
+
+const { book, lang = 'en' } = Astro.props;
+const en = lang === 'en';
+const t = BOOK_PAGES[lang];
+const b = BOOKS_COPY[lang];
+const item = t.items[book.id] ?? { tools: [], onSite: [] };
+const description = b.descriptions[book.id] ?? book.data.description;
+const pillarIndex = PILLARS.findIndex((p) => p.key === book.data.pillar);
+const pillarTitle = pillarIndex < 0 ? undefined : en ? PILLARS[pillarIndex].title : HOME_COPY[lang].pillars.items[pillarIndex].title;
+const language = book.data.language ? (b.languages[book.data.language] ?? book.data.language) : undefined;
+const lead = book.id === 'self-coaching-blueprint';
+const pageUrl = new URL(localize(`/books/${book.id}/`, lang), SITE.url).toString();
+
+const bookSchema = {
+  '@type': 'Book',
+  name: book.data.title,
+  ...(book.data.subtitle ? { alternativeHeadline: book.data.subtitle } : {}),
+  description,
+  author: { '@id': PERSON_ID },
+  ...(book.data.year ? { datePublished: book.data.year } : {}),
+  ...(book.data.language ? { inLanguage: book.data.language === 'Persian' ? 'fa' : 'en' } : {}),
+  url: pageUrl,
+};
+const breadcrumbSchema = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: IDEAS_COPY[lang].home, item: new URL(localize('/', lang), SITE.url).toString() },
+    { '@type': 'ListItem', position: 2, name: b.title, item: new URL(localize('/books/', lang), SITE.url).toString() },
+    { '@type': 'ListItem', position: 3, name: book.data.title },
+  ],
+};
+---
+
+<BaseLayout title={book.data.title} description={description} lang={lang} structuredData={[bookSchema, breadcrumbSchema]}>
+  <section class="bg-ink text-paper">
+    <div class="mx-auto grid max-w-(--container-content) items-center gap-10 px-5 py-14 sm:px-8 md:grid-cols-12 lg:gap-16 lg:py-20">
+      <div class="md:col-span-5 lg:col-span-4">
+        <BookCover title={book.data.title} subtitle={book.data.subtitle} src={book.data.coverImage} meta={book.data.year} class:list={['max-w-xs', !en && 'ltr']} />
+      </div>
+      <div class="md:col-span-7 lg:col-start-6">
+        <p class="label">
+          <a href={localize('/books/', lang)} class="text-on-dark-muted hover:text-accent">{t.back}</a>
+          {pillarTitle && <><span aria-hidden="true" class="text-on-dark-muted"> / </span><a href={localize(`/ideas/${book.data.pillar}/`, lang)} class="text-accent">{b.pillar} · {pillarTitle}</a></>}
+        </p>
+        <h1 class:list={['mt-5 font-display text-4xl leading-[1.02] font-extrabold tracking-[-0.045em] sm:text-6xl', !en && 'ltr text-end']}>{book.data.title}</h1>
+        {book.data.subtitle && <p class:list={['mt-4 font-display text-xl font-bold tracking-[-0.02em] text-on-dark-muted', !en && 'ltr text-end']}>{book.data.subtitle}</p>}
+        <p class="label mt-6 text-on-dark-muted">{[language, book.data.year && digits(book.data.year, lang)].filter(Boolean).join(' · ')}</p>
+        <p class="mt-6 max-w-xl text-lg leading-relaxed text-on-dark-muted">{description}</p>
+        {book.data.language === 'Persian' && <p class="mt-5 text-sm text-on-dark-muted">{b.persianNote}</p>}
+        {lead && BOOK_STORE_URL && (
+          <div class="mt-8">
+            <Button href={BOOK_STORE_URL} external arrow data-cta="book-buy">{b.buy}</Button>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <div class="on-paper bg-paper text-ink">
+    <div class="mx-auto max-w-(--container-content) px-5 py-12 sm:px-8 lg:py-16">
+      {item.inside && (
+        <section class="mb-14">
+          <h2 class="border-b-2 border-ink pb-4 font-display text-3xl font-extrabold tracking-[-0.04em]">{t.inside}</h2>
+          <ol class="divide-y divide-line">
+            {item.inside.map((row, i) => (
+              <li class="grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-4 py-4">
+                <span class="font-display font-extrabold text-accent-ink">{digits(String(i + 1).padStart(2, '0'), lang)}</span>
+                <span class="text-lg">{row.text}</span>
+                <span class="text-sm whitespace-nowrap text-meta">{row.pages}</span>
+              </li>
+            ))}
+          </ol>
+          <p class="mt-3 text-sm text-meta">{t.insideNote}</p>
+        </section>
+      )}
+
+      {item.tools.length > 0 && (
+        <section class="mb-14">
+          <h2 class="border-b-2 border-ink pb-4 font-display text-3xl font-extrabold tracking-[-0.04em]">{t.tools}</h2>
+          <div class="mt-6 flex flex-wrap gap-3">
+            {item.tools.map((href, i) => (
+              <Button href={localize(href, lang)} variant={i === 0 ? 'dark' : 'secondary'} arrow={i === 0} data-cta={`book-${book.id}-tool`}>{VIDEO_PAGE[lang].related[href]}</Button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {item.onSite.length > 0 && (
+        <section>
+          <h2 class="border-b-2 border-ink pb-4 font-display text-3xl font-extrabold tracking-[-0.04em]">{t.onSite}</h2>
+          <ul class="divide-y divide-line">
+            {item.onSite.map((link) => (
+              <li>
+                <a href={localize(link.href, lang)} class="group/l flex items-baseline justify-between gap-6 py-5 text-lg font-semibold transition-colors hover:text-accent-ink" data-cta={`book-${book.id}-link`}>
+                  <span>{link.label}</span>
+                  <span aria-hidden="true" class="flip-rtl inline-block text-accent-ink">→</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          {pillarTitle && (
+            <p class="mt-8">
+              <a href={localize(`/ideas/${book.data.pillar}/`, lang)} class="font-semibold text-accent-ink underline decoration-2 underline-offset-4">{t.pillarLink}: {pillarTitle}</a>
+            </p>
+          )}
+        </section>
+      )}
+    </div>
+  </div>
+</BaseLayout>

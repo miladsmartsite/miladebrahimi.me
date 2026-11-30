@@ -39,7 +39,7 @@ const bookSchema = books.map((book) => ({
   author: { '@id': PERSON_ID },
   ...(book.data.year ? { datePublished: book.data.year } : {}),
   ...(book.data.language ? { inLanguage: book.data.language } : {}),
-  url: new URL(`${localize('/books/', lang)}#${book.id}`, SITE.url).toString(),
+  url: new URL(localize(`/books/${book.id}/`, lang), SITE.url).toString(),
 }));
 ---
 
@@ -69,6 +69,11 @@ const bookSchema = books.map((book) => ({
                 <Button href={localize('/balance-wheel/', lang)} variant={BOOK_STORE_URL ? 'secondary' : 'primary'} arrow data-cta="books-wheel">{t.tryWheel}</Button>
               </div>
             )}
+            <p class="mt-6">
+              <a href={localize(`/books/${book.id}/`, lang)} class:list={['font-semibold underline decoration-2 underline-offset-4', i % 2 === 1 ? 'text-accent-ink' : 'text-accent']} data-cta={`books-more-${book.id}`}>
+                {t.more} <span aria-hidden="true" class="flip-rtl inline-block">→</span>
+              </a>
+            </p>
             {!lead && book.data.language === 'Persian' && (
               <p class:list={['mt-6 text-sm', i % 2 === 1 ? 'text-meta' : 'text-on-dark-muted']}>{t.persianNote}</p>
             )}

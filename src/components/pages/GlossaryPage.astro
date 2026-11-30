@@ -1,0 +1,63 @@
+---
+/**
+ * /glossary (roadmap 19), shared by English, /fa/ and /ar/. One entry per
+ * idea from the books, each an anchor (/glossary/#balance-wheel) that
+ * articles and videos can link to, with its page in the book and a tool or
+ * video to try it. Copy in src/i18n/reference.ts.
+ */
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHero from '@components/PageHero.astro';
+import { SITE } from '@lib/site';
+import { GLOSSARY_COPY } from '../../i18n/reference';
+import { localize, type Lang } from '../../i18n/locales';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = GLOSSARY_COPY[lang];
+const pageUrl = new URL(localize('/glossary/', lang), SITE.url).toString();
+
+const termsSchema = {
+  '@type': 'DefinedTermSet',
+  name: t.title,
+  url: pageUrl,
+  hasDefinedTerm: t.entries.map((e) => ({ '@type': 'DefinedTerm', name: e.term, description: e.text, url: `${pageUrl}#${e.id}` })),
+};
+---
+
+<BaseLayout title={t.title} description={t.description} lang={lang} structuredData={termsSchema}>
+  <PageHero kicker={t.kicker} title={t.heading} subtitle={t.subtitle}>
+    <nav aria-label={t.title} class="mt-10">
+      <ul class="flex flex-wrap gap-2">
+        {t.entries.map((e) => (
+          <li><a href={`#${e.id}`} class="flex min-h-10 items-center border border-on-dark-line px-3 text-sm text-paper transition-colors hover:border-accent hover:text-accent">{e.term}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </PageHero>
+
+  <div class="on-paper bg-paper text-ink">
+    <dl class="mx-auto max-w-(--container-content) divide-y divide-line px-5 py-12 sm:px-8 lg:py-20">
+      {t.entries.map((e) => (
+        <div id={e.id} class="grid scroll-mt-24 gap-3 py-8 md:grid-cols-12 md:gap-10">
+          <dt class="font-display text-2xl leading-tight font-extrabold tracking-[-0.03em] md:col-span-4">{e.term}</dt>
+          <dd class="md:col-span-8">
+            <p class="text-lg leading-relaxed text-body">{e.text}</p>
+            {(e.pages || e.link) && (
+              <p class="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2 text-sm">
+                {e.pages && <span class="text-meta">{t.pages(e.pages)}</span>}
+                {e.link && (
+                  <a href={localize(e.link.href, lang)} class="font-semibold text-accent-ink underline decoration-2 underline-offset-4" data-cta={`glossary-${e.id}`}>
+                    {e.link.label} <span aria-hidden="true" class="flip-rtl inline-block">→</span>
+                  </a>
+                )}
+              </p>
+            )}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</BaseLayout>

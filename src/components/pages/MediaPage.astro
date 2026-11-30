@@ -1,0 +1,76 @@
+---
+/**
+ * /media (roadmap 24), shared by English, /fa/ and /ar/: short and long
+ * bio, facts (the About page's), speaking topics, the portrait to download
+ * and how to ask. Everything is already published on the About page; copy
+ * in src/i18n/reference.ts.
+ */
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHero from '@components/PageHero.astro';
+import Button from '@components/Button.astro';
+import { MEDIA_COPY } from '../../i18n/reference';
+import { ABOUT_COPY } from '../../i18n/about';
+import { localize, type Lang } from '../../i18n/locales';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = MEDIA_COPY[lang];
+const facts = ABOUT_COPY[lang].facts;
+---
+
+<BaseLayout title={t.title} description={t.description} lang={lang}>
+  <PageHero kicker={t.kicker} title={t.heading} subtitle={t.subtitle} />
+
+  <div class="on-paper bg-paper text-ink">
+    <div class="mx-auto grid max-w-(--container-content) gap-14 px-5 py-12 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:py-20">
+      <div class="lg:col-span-7">
+        <section>
+          <h2 class="label border-b-2 border-ink pb-3 text-ink">{t.shortLabel}</h2>
+          <p class="mt-5 text-lg leading-relaxed text-body">{t.short}</p>
+        </section>
+        <section class="mt-12">
+          <h2 class="label border-b-2 border-ink pb-3 text-ink">{t.longLabel}</h2>
+          {t.long.map((p) => <p class="mt-5 text-lg leading-relaxed text-body">{p}</p>)}
+        </section>
+        <section class="mt-12">
+          <h2 class="label border-b-2 border-ink pb-3 text-ink">{t.topicsLabel}</h2>
+          <ul class="mt-5 flex flex-wrap gap-2">
+            {t.topics.map((topic) => <li class="border border-ink px-4 py-2 font-display font-bold">{topic}</li>)}
+          </ul>
+        </section>
+      </div>
+
+      <aside class="lg:col-span-5">
+        <section>
+          <h2 class="label border-b-2 border-ink pb-3 text-ink">{t.photoLabel}</h2>
+          <img src="/images/profile/milad-portrait-640.webp" alt={t.photoAlt} width="640" height="960" loading="lazy" decoding="async" class="mt-5 aspect-[2/3] w-full max-w-sm object-cover" />
+          <p class="mt-4 text-sm text-meta">{t.photoText}</p>
+          <div class="mt-4">
+            <Button href="/images/profile/milad-portrait.jpg" variant="dark" download data-cta="media-photo">{t.download}</Button>
+          </div>
+        </section>
+        <section class="mt-12">
+          <h2 class="label border-b-2 border-ink pb-3 text-ink">{t.factsLabel}</h2>
+          <dl class="mt-2 divide-y divide-line">
+            {facts.map(([k, v]) => (
+              <div class="grid grid-cols-3 gap-4 py-3">
+                <dt class="text-sm font-semibold text-meta">{k}</dt>
+                <dd class="col-span-2">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+        <section class="mt-12">
+          <h2 class="label border-b-2 border-ink pb-3 text-ink">{t.contactLabel}</h2>
+          <p class="mt-5 text-body">{t.contactText}</p>
+          <div class="mt-5">
+            <Button href={localize('/contact/', lang)} arrow data-cta="media-contact">{t.contactCta}</Button>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

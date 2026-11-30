@@ -30,6 +30,9 @@ type UI = {
     contact: string;
     privacy: string;
     search: string;
+    faq: string;
+    glossary: string;
+    media: string;
     email: string;
     place: string;
     tagline: string;
@@ -61,6 +64,9 @@ export const UI: Record<Lang, UI> = {
       contact: 'Contact',
       privacy: 'Privacy',
       search: 'Search',
+      faq: 'Questions',
+      glossary: 'Glossary',
+      media: 'Media kit',
       email: 'Email',
       place: 'Muscat, Oman',
       tagline: 'Engineer your time · Coach yourself · Live in balance',
@@ -90,6 +96,9 @@ export const UI: Record<Lang, UI> = {
       contact: 'تماس',
       privacy: 'حریم خصوصی',
       search: 'جست‌وجو',
+      faq: 'پرسش‌های پرتکرار',
+      glossary: 'واژه‌نامه',
+      media: 'کیت رسانه‌ای',
       email: 'ایمیل',
       place: 'مسقط، عمان',
       tagline: 'زمانت را مهندسی کن · خودت را کوچ کن · در تعادل زندگی کن',
@@ -119,6 +128,9 @@ export const UI: Record<Lang, UI> = {
       contact: 'تواصل',
       privacy: 'الخصوصية',
       search: 'البحث',
+      faq: 'أسئلة شائعة',
+      glossary: 'المصطلحات',
+      media: 'الملف الإعلامي',
       email: 'البريد الإلكتروني',
       place: 'مسقط، عُمان',
       tagline: 'هندِس وقتك · درّب نفسك · عِش في توازن',

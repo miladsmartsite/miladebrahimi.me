@@ -16,6 +16,7 @@ type Books = {
   book: string;
   languages: Record<string, string>;
   buy: string;
+  more: string;
   tryWheel: string;
   persianNote: string;
   planner: { kicker: string; description?: string; cta: string };
@@ -35,6 +36,7 @@ export const BOOKS_COPY: Record<Lang, Books> = {
     book: 'Book',
     languages: {},
     buy: 'Get the book',
+    more: 'More about this book',
     tryWheel: 'Try the Balance Wheel from the book, free',
     persianNote: 'Published in Persian. Its ideas appear in English in the daily Shorts and the articles.',
     planner: { kicker: 'Companion · Print', cta: 'Get it on Amazon' },
@@ -52,6 +54,7 @@ export const BOOKS_COPY: Record<Lang, Books> = {
     book: 'کتاب',
     languages: { English: 'انگلیسی', Persian: 'فارسی' },
     buy: 'تهیهٔ کتاب',
+    more: 'بیشتر دربارهٔ این کتاب',
     tryWheel: 'چرخ تعادلِ کتاب را رایگان امتحان کن',
     persianNote: 'به زبان فارسی منتشر شده است. ایده‌هایش به انگلیسی در Shortهای روزانه و مقاله‌ها می‌آیند.',
     planner: {
@@ -78,6 +81,7 @@ export const BOOKS_COPY: Record<Lang, Books> = {
     book: 'كتاب',
     languages: { English: 'الإنجليزية', Persian: 'الفارسية' },
     buy: 'احصل على الكتاب',
+    more: 'المزيد عن هذا الكتاب',
     tryWheel: 'جرّب عجلة التوازن من الكتاب مجانًا',
     persianNote: 'صدر باللغة الفارسية. تظهر أفكاره بالإنجليزية في الـShorts اليومية والمقالات.',
     planner: {

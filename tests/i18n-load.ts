@@ -7,7 +7,7 @@
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 
-const MODULES = ['ui', 'home', 'resume', 'about', 'coaching', 'books', 'small-pages', 'wheel', 'lists', 'work', 'articles', 'worksheet', 'planner', 'tools', 'diagrams', 'videos'];
+const MODULES = ['ui', 'home', 'resume', 'about', 'coaching', 'books', 'small-pages', 'wheel', 'lists', 'work', 'articles', 'worksheet', 'planner', 'tools', 'diagrams', 'videos', 'reference'];
 
 export async function loadDictionaries(): Promise<Record<string, unknown>> {
   const entry = MODULES.map((m) => `export * from './${m}.ts';`).join('\n');
