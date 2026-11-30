@@ -20,7 +20,7 @@ interface Props {
 
 const { minimal = false, lang = 'en' } = Astro.props;
 const t = UI[lang];
-const NAV_KEYS = ['start', 'videos', 'ideas', 'books', 'coaching', 'about'] as const;
+const NAV_KEYS = ['start', 'videos', 'ideas', 'books', 'products', 'coaching', 'about'] as const;
 const items = NAV_ITEMS.map((item, i) => ({
   label: t.nav[NAV_KEYS[i]],
   href: localize(item.href, lang),

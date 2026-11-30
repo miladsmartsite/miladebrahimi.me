@@ -1,0 +1,11 @@
+---
+import ProductPage from '@components/pages/ProductPage.astro';
+import { getProducts } from '@lib/products';
+
+export async function getStaticPaths() {
+  const products = await getProducts();
+  return products.map((product) => ({ params: { product: product.id }, props: { product, others: products.filter((p) => p.id !== product.id) } }));
+}
+---
+
+<ProductPage {...Astro.props} lang="en" />

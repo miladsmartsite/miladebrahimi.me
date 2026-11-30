@@ -19,7 +19,7 @@ const { lang = 'en' } = Astro.props;
 const t = UI[lang];
 const f = t.footer;
 const year = digits(String(new Date().getFullYear()), lang);
-const NAV_KEYS = ['start', 'videos', 'ideas', 'books', 'coaching', 'about'] as const;
+const NAV_KEYS = ['start', 'videos', 'ideas', 'books', 'products', 'coaching', 'about'] as const;
 const link = (label: string, href: string) => ({ label, href: localize(href, lang), english: lang !== 'en' && !isTranslated(href) && href !== '/rss.xml' });
 const explore = NAV_ITEMS.map((item, i) => link(t.nav[NAV_KEYS[i]], item.href));
 const more = [

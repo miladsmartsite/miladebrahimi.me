@@ -1,0 +1,175 @@
+---
+/**
+ * One product's page (roadmap 52): /products/<id>/, and /fa/ or /ar/ once
+ * it has a translation in src/content/products-i18n. The product name stays
+ * in English; tagline, description, features, button and link come from the
+ * translation when there is one. Copy in src/i18n/products.ts.
+ */
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Button from '@components/Button.astro';
+import type { Product, ProductTranslation } from '@lib/products';
+import { SITE, PERSON_ID, PILLARS } from '@lib/site';
+import { PRODUCTS_COPY } from '../../i18n/products';
+import { HOME_COPY } from '../../i18n/home';
+import { IDEAS_COPY } from '../../i18n/lists';
+import { DATE_LOCALE } from '../../i18n/dates';
+import { localize, type Lang } from '../../i18n/locales';
+
+interface Props {
+  product: Product;
+  others: Product[];
+  translation?: ProductTranslation;
+  lang?: Lang;
+}
+
+const { product, others, translation, lang = 'en' } = Astro.props;
+const en = lang === 'en';
+const t = PRODUCTS_COPY[lang];
+const d = product.data;
+const tr = en ? undefined : translation?.data;
+const tagline = tr?.tagline ?? d.tagline;
+const description = tr?.description ?? d.description;
+const features = tr?.features.length ? tr.features : d.features;
+const audience = tr?.audience ?? d.audience;
+const url = tr?.url ?? d.url;
+const cta = tr?.cta ?? d.cta;
+const price = tr?.price ?? d.price;
+const { Content } = await render(!en && translation ? translation : product);
+const external = !!url && /^https?:\/\//.test(url);
+const status =
+  d.launchDate && d.launchDate > new Date()
+    ? t.status.from(d.launchDate.toLocaleDateString(DATE_LOCALE[lang], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Muscat' }))
+    : t.status[d.status];
+const pillarIndex = PILLARS.findIndex((p) => p.key === d.pillar);
+const pillarTitle = pillarIndex < 0 ? undefined : en ? PILLARS[pillarIndex].title : HOME_COPY[lang].pillars.items[pillarIndex].title;
+const book = d.book ? (await getCollection('books', ({ id }) => id === d.book))[0] : undefined;
+
+const pageUrl = new URL(localize(`/products/${product.id}/`, lang), SITE.url).toString();
+const productSchema = {
+  '@type': d.category === 'apps' ? 'SoftwareApplication' : 'Product',
+  name: d.title,
+  description,
+  url: pageUrl,
+  ...(d.category === 'apps' ? { applicationCategory: 'LifestyleApplication', operatingSystem: d.platforms.join(', ') || 'Web' } : { brand: { '@id': PERSON_ID } }),
+  ...(d.image ? { image: new URL(d.image, SITE.url).toString() } : {}),
+  author: { '@id': PERSON_ID },
+};
+const breadcrumbSchema = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: IDEAS_COPY[lang].home, item: new URL(localize('/', lang), SITE.url).toString() },
+    { '@type': 'ListItem', position: 2, name: t.title, item: new URL(localize('/products/', lang), SITE.url).toString() },
+    { '@type': 'ListItem', position: 3, name: d.title },
+  ],
+};
+const facts = [
+  d.platforms.length > 0 && [t.page.platforms, d.platforms.join(' · ')],
+  d.languages.length > 0 && [t.page.languages, d.languages.join(' · ')],
+  price && [t.page.price, price],
+].filter(Boolean) as [string, string][];
+---
+
+<BaseLayout title={`${d.title}: ${tagline}`} description={description} image={d.image} lang={lang} structuredData={[productSchema, breadcrumbSchema]}>
+  <section class="bg-ink text-paper">
+    <div class="mx-auto grid max-w-(--container-content) items-center gap-10 px-5 py-14 sm:px-8 lg:grid-cols-12 lg:py-20">
+      <div class:list={[d.image ? 'lg:col-span-7' : 'lg:col-span-9']}>
+        <p class="label">
+          <a href={localize('/products/', lang)} class="text-on-dark-muted hover:text-accent">{t.page.back}</a>
+          <span aria-hidden="true" class="text-on-dark-muted"> / </span>
+          <span class="text-accent">{t.categories[d.category].title}</span>
+        </p>
+        <h1 class:list={['ltr mt-5 font-display text-5xl leading-none font-extrabold tracking-[-0.05em] sm:text-7xl', !en && 'text-end']}>{d.title}</h1>
+        <p class="mt-5 font-display text-2xl font-bold tracking-[-0.02em] text-accent">{tagline}</p>
+        <p class="mt-6 max-w-xl text-lg leading-relaxed text-on-dark-muted">{description}</p>
+        <p class="label mt-6 text-on-dark-muted">{status}</p>
+        {url && cta && (
+          <div class="mt-8 flex flex-wrap gap-3">
+            <Button href={url} external={external} arrow data-cta={`product-${product.id}-cta`}>{cta}</Button>
+          </div>
+        )}
+      </div>
+      {d.image && (
+        <div class="lg:col-span-5">
+          <img src={d.image} alt="" class="w-full" loading="eager" decoding="async" />
+        </div>
+      )}
+    </div>
+  </section>
+
+  <div class="on-paper bg-paper text-ink">
+    <div class="mx-auto grid max-w-(--container-content) gap-14 px-5 py-12 sm:px-8 lg:grid-cols-12 lg:py-16">
+      <div class="lg:col-span-7">
+        {features.length > 0 && (
+          <section class="mb-12">
+            <h2 class="border-b-2 border-ink pb-4 font-display text-3xl font-extrabold tracking-[-0.04em]">{t.page.features}</h2>
+            <ul class="divide-y divide-line">
+              {features.map((f) => (
+                <li class="flex gap-4 py-4 text-lg"><span aria-hidden="true" class="mt-3 size-2 shrink-0 bg-accent-ink"></span><span>{f}</span></li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <div class="prose">
+          <Content />
+        </div>
+        {d.screenshots.length > 0 && (
+          <div class="mt-12 grid gap-6 sm:grid-cols-2">
+            {d.screenshots.map((shot, i) => (
+              <img src={shot.src} alt={tr?.screenshotAlts[i] ?? shot.alt} loading="lazy" decoding="async" class="w-full border border-line" />
+            ))}
+          </div>
+        )}
+      </div>
+
+      <aside class="lg:col-span-5">
+        {audience && (
+          <section class="mb-10">
+            <h2 class="label border-b-2 border-ink pb-3">{t.page.audience}</h2>
+            <p class="mt-4 text-body">{audience}</p>
+          </section>
+        )}
+        {facts.length > 0 && (
+          <dl class="mb-10 divide-y divide-line border-y-2 border-ink">
+            {facts.map(([k, v]) => (
+              <div class="grid grid-cols-3 gap-4 py-3"><dt class="text-sm font-semibold text-meta">{k}</dt><dd class="col-span-2">{v}</dd></div>
+            ))}
+          </dl>
+        )}
+        {book && (
+          <p class="mb-4">
+            <span class="label me-2 text-meta">{t.page.fromBook}</span>
+            <a href={localize(`/books/${book.id}/`, lang)} class="ltr inline-block font-semibold text-accent-ink underline underline-offset-4">{book.data.title}</a>
+          </p>
+        )}
+        {pillarTitle && (
+          <p>
+            <span class="label me-2 text-meta">{t.page.pillar}</span>
+            <a href={localize(`/ideas/${d.pillar}/`, lang)} class="font-semibold text-accent-ink underline underline-offset-4">{pillarTitle}</a>
+          </p>
+        )}
+      </aside>
+    </div>
+  </div>
+
+  {others.length > 0 && (
+    <section class="bg-ink text-paper">
+      <div class="mx-auto max-w-(--container-content) px-5 py-14 sm:px-8">
+        <h2 class="font-display text-3xl font-extrabold tracking-[-0.04em]">{t.page.more}</h2>
+        <ul class="mt-6 divide-y divide-on-dark-line border-y border-on-dark-line">
+          {others.map((o) => (
+            <li><a href={localize(`/products/${o.id}/`, lang)} class="flex items-baseline justify-between gap-6 py-4 transition-colors hover:text-accent"><span class="ltr font-display text-xl font-bold">{o.data.title}</span><span aria-hidden="true" class="flip-rtl inline-block text-accent">→</span></a></li>
+          ))}
+        </ul>
+        <div class="mt-8"><Button href={localize('/products/', lang)} variant="secondary" data-cta="product-all">{t.page.back}</Button></div>
+      </div>
+    </section>
+  )}
+  {others.length === 0 && (
+    <section class="bg-ink text-paper">
+      <div class="mx-auto max-w-(--container-content) px-5 py-12 sm:px-8">
+        <Button href={localize('/products/', lang)} variant="secondary" data-cta="product-all">{t.page.back}</Button>
+      </div>
+    </section>
+  )}
+</BaseLayout>

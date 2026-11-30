@@ -6,7 +6,7 @@
 import type { Lang } from './locales';
 
 type UI = {
-  nav: Record<'start' | 'videos' | 'ideas' | 'books' | 'coaching' | 'about', string>;
+  nav: Record<'start' | 'videos' | 'ideas' | 'books' | 'products' | 'coaching' | 'about', string>;
   freeWorksheet: string;
   getWorksheet: string;
   menu: string;
@@ -41,7 +41,7 @@ type UI = {
 
 export const UI: Record<Lang, UI> = {
   en: {
-    nav: { start: 'Start here', videos: 'Videos', ideas: 'Ideas', books: 'Books', coaching: 'Coaching', about: 'About' },
+    nav: { start: 'Start here', videos: 'Videos', ideas: 'Ideas', books: 'Books', products: 'Products', coaching: 'Coaching', about: 'About' },
     freeWorksheet: 'Free worksheet',
     getWorksheet: 'Get the free worksheet',
     menu: 'Menu',
@@ -73,7 +73,7 @@ export const UI: Record<Lang, UI> = {
     },
   },
   fa: {
-    nav: { start: 'از اینجا شروع کن', videos: 'ویدیوها', ideas: 'ایده‌ها', books: 'کتاب‌ها', coaching: 'کوچینگ', about: 'درباره من' },
+    nav: { start: 'از اینجا شروع کن', videos: 'ویدیوها', ideas: 'ایده‌ها', books: 'کتاب‌ها', products: 'محصولات', coaching: 'کوچینگ', about: 'درباره من' },
     freeWorksheet: 'ورک‌شیت رایگان',
     getWorksheet: 'دریافت ورک‌شیت رایگان',
     menu: 'منو',
@@ -105,7 +105,7 @@ export const UI: Record<Lang, UI> = {
     },
   },
   ar: {
-    nav: { start: 'ابدأ من هنا', videos: 'الفيديوهات', ideas: 'أفكار', books: 'الكتب', coaching: 'الكوتشينغ', about: 'عنّي' },
+    nav: { start: 'ابدأ من هنا', videos: 'الفيديوهات', ideas: 'أفكار', books: 'الكتب', products: 'المنتجات', coaching: 'الكوتشينغ', about: 'عنّي' },
     freeWorksheet: 'ورقة مجانية',
     getWorksheet: 'احصل على ورقة العمل المجانية',
     menu: 'القائمة',

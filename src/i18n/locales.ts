@@ -17,7 +17,7 @@ export const LANGS: Record<Lang, { dir: 'ltr' | 'rtl'; label: string; short: str
 export const LANG_ORDER: Lang[] = ['en', 'fa', 'ar'];
 
 /** English paths that have fa and ar versions. Add a path here when its pages ship. */
-export const TRANSLATED = ['/', '/about/', '/about/resume/', '/balance-wheel/', '/books/', '/coaching/', '/contact/', '/ideas/', '/newsletter/', '/privacy/', '/videos/', '/worksheet/', '/forty-days/', '/values/', '/goals/', '/search/', '/faq/', '/glossary/', '/media/', '/ideas/time-engineering/', '/ideas/self-coaching/', '/ideas/balance/'] as const;
+export const TRANSLATED = ['/', '/about/', '/about/resume/', '/balance-wheel/', '/books/', '/coaching/', '/contact/', '/ideas/', '/newsletter/', '/privacy/', '/videos/', '/worksheet/', '/forty-days/', '/values/', '/goals/', '/search/', '/faq/', '/glossary/', '/media/', '/ideas/time-engineering/', '/ideas/self-coaching/', '/ideas/balance/', '/products/'] as const;
 
 /**
  * Articles that have both a Persian and an Arabic translation
@@ -39,6 +39,18 @@ export const TRANSLATED_ARTICLES: string[] = [...faArticles].filter((id) => arAr
  */
 export const TRANSLATED_VIDEOS: string[] = Object.keys(VIDEO_TEXT.fa).filter((slug) => slug in VIDEO_TEXT.ar);
 
+/**
+ * Products with a Persian and an Arabic translation
+ * (src/content/products-i18n/<lang>/<id>.md): their /products/<id>/ pages
+ * are translated. Other products have an English page only.
+ */
+const productFiles = Object.keys(import.meta.glob('../content/products-i18n/*/*.md'));
+const productIds = (lang: 'fa' | 'ar') =>
+  new Set(productFiles.filter((f) => f.includes(`/products-i18n/${lang}/`)).map((f) => f.slice(f.lastIndexOf('/') + 1, -3)));
+const faProducts = productIds('fa');
+const arProducts = productIds('ar');
+export const TRANSLATED_PRODUCTS: string[] = [...faProducts].filter((id) => arProducts.has(id));
+
 /** Sections where every page under the path has fa and ar versions. */
 export const TRANSLATED_SECTIONS = ['/about/work/', '/books/'] as const;
 
@@ -48,7 +60,8 @@ export function isTranslated(path: string): boolean {
     (TRANSLATED as readonly string[]).includes(p) ||
     TRANSLATED_SECTIONS.some((s) => p.startsWith(s)) ||
     TRANSLATED_ARTICLES.some((id) => p === `/ideas/${id}/`) ||
-    TRANSLATED_VIDEOS.some((slug) => p === `/videos/${slug}/`)
+    TRANSLATED_VIDEOS.some((slug) => p === `/videos/${slug}/`) ||
+    TRANSLATED_PRODUCTS.some((id) => p === `/products/${id}/`)
   );
 }
 

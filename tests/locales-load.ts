@@ -4,7 +4,7 @@
  * import.meta.glob is replaced by a function that lists the same files from
  * disk: the test sees the real set of translated articles.
  */
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
@@ -12,11 +12,13 @@ import { build } from 'esbuild';
 const i18n = fileURLToPath(new URL('../src/i18n/', import.meta.url));
 
 (globalThis as Record<string, unknown>).__testGlob = (pattern: string) => {
-  // Only one pattern is used: '../content/articles-i18n/*/*.md'.
-  const base = join(i18n, '..', 'content', 'articles-i18n');
+  // Patterns used: '../content/articles-i18n/*/*.md', '../content/products-i18n/*/*.md'.
+  const dir = pattern.match(/^\.\.\/content\/([a-z0-9-]+)\/\*\/\*\.md$/)?.[1];
+  if (!dir) throw new Error(`unexpected glob ${pattern}`);
+  const base = join(i18n, '..', 'content', dir);
   const out: Record<string, true> = {};
-  for (const lang of readdirSync(base)) for (const f of readdirSync(join(base, lang))) if (f.endsWith('.md')) out[`../content/articles-i18n/${lang}/${f}`] = true;
-  if (!pattern.includes('articles-i18n')) throw new Error(`unexpected glob ${pattern}`);
+  if (!existsSync(base)) return out;
+  for (const lang of readdirSync(base)) for (const f of readdirSync(join(base, lang))) if (f.endsWith('.md')) out[`../content/${dir}/${lang}/${f}`] = true;
   return out;
 };
 

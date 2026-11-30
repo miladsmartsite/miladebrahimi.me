@@ -1,0 +1,14 @@
+---
+import ProductPage from '@components/pages/ProductPage.astro';
+import { getTranslatedProducts } from '@lib/products';
+
+export async function getStaticPaths() {
+  const items = await getTranslatedProducts('fa');
+  return items.map(({ product, translation }) => ({
+    params: { product: product.id },
+    props: { product, translation, others: items.filter((x) => x.product.id !== product.id).map((x) => x.product) },
+  }));
+}
+---
+
+<ProductPage {...Astro.props} lang="fa" />

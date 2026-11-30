@@ -66,6 +66,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Videos', href: '/videos/' },
   { label: 'Ideas', href: '/ideas/' },
   { label: 'Books', href: '/books/' },
+  { label: 'Products', href: '/products/' },
   { label: 'Coaching', href: '/coaching/' },
   { label: 'About', href: '/about/' },
 ];

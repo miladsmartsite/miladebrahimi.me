@@ -155,7 +155,55 @@ const articleTranslations = defineCollection({
   }),
 });
 
+/**
+ * Products (roadmap 52): one file per product, filled from a product export
+ * (docs/product-export.md). Product names stay in English; a translation in
+ * src/content/products-i18n/<lang>/<id>.md gives the /fa/ or /ar/ page.
+ */
+export const PRODUCT_CATEGORIES = ['apps', 'print', 'digital', 'courses'] as const;
+export const PRODUCT_STATUSES = ['available', 'free', 'coming-soon', 'beta'] as const;
+
+const products = defineCollection({
+  loader: glob({ pattern: contentPattern, base: './src/content/products' }),
+  schema: z.object({
+    title: z.string(),
+    tagline: z.string(),
+    description: z.string(),
+    category: z.enum(PRODUCT_CATEGORIES),
+    status: z.enum(PRODUCT_STATUSES).default('available'),
+    launchDate: z.coerce.date().optional(),
+    url: z.string().optional(),
+    cta: z.string().optional(),
+    price: z.string().optional(),
+    platforms: z.array(z.string()).default([]),
+    languages: z.array(z.string()).default([]),
+    pillar: z.enum(['time-engineering', 'self-coaching', 'balance']).optional(),
+    book: z.string().optional(),
+    image: z.string().optional(),
+    screenshots: z.array(z.object({ src: z.string(), alt: z.string() })).default([]),
+    features: z.array(z.string()).default([]),
+    audience: z.string().optional(),
+    ...publishState,
+  }),
+});
+
+const productTranslations = defineCollection({
+  loader: glob({ pattern: contentPattern, base: './src/content/products-i18n' }),
+  schema: z.object({
+    tagline: z.string(),
+    description: z.string(),
+    cta: z.string().optional(),
+    url: z.string().optional(),
+    price: z.string().optional(),
+    features: z.array(z.string()).default([]),
+    audience: z.string().optional(),
+    screenshotAlts: z.array(z.string()).default([]),
+  }),
+});
+
 export const collections = {
+  products,
+  productTranslations,
   projects,
   articles,
   articleTranslations,
