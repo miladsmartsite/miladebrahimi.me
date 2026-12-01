@@ -10,9 +10,10 @@ import BaseLayout from '@layouts/BaseLayout.astro';
 import PageHero from '@components/PageHero.astro';
 import Section from '@components/Section.astro';
 import Button from '@components/Button.astro';
+import { CONTACT_COPY } from '../../i18n/small-pages';
 import BalanceWheel from '@components/BalanceWheel.astro';
 import MeCoachLaunch from '@components/MeCoachLaunch.astro';
-import { SITE } from '@lib/site';
+import { SITE, CONTACT_LINKS, whatsappHref } from '@lib/site';
 import { COACHING_COPY } from '../../i18n/coaching';
 import { HOME_COPY } from '../../i18n/home';
 import { digits, type Lang } from '../../i18n/locales';
@@ -26,6 +27,10 @@ const t = COACHING_COPY[lang];
 const en = lang === 'en';
 const n = (s: string) => digits(s, lang);
 const mail = (subject: string) => `mailto:${SITE.contactEmail}?subject=${encodeURIComponent(subject)}`;
+// Roadmap 7–9: each appears only once its link is set in CONTACT_LINKS (site.ts).
+const whatsapp = whatsappHref(CONTACT_COPY[lang].whatsappMessage);
+const booking = CONTACT_LINKS.booking.trim();
+const workshopForm = CONTACT_LINKS.workshopForm.trim();
 ---
 
 <BaseLayout title={t.title} description={t.description} lang={lang}>
@@ -73,7 +78,11 @@ const mail = (subject: string) => `mailto:${SITE.contactEmail}?subject=${encodeU
           ))}
         </ol>
         <div class="mt-8">
-          <Button href={mail('Coaching application')} arrow data-cta="coaching-apply">{t.coaching.cta}</Button>
+          <div class="flex flex-wrap gap-3">
+            <Button href={mail('Coaching application')} arrow data-cta="coaching-apply">{t.coaching.cta}</Button>
+            {booking && <Button href={booking} external variant="secondary" data-cta="coaching-book">{t.coaching.book}</Button>}
+            {whatsapp && <Button href={whatsapp} external variant="secondary" data-cta="coaching-whatsapp">{CONTACT_COPY[lang].buttons.whatsapp}</Button>}
+          </div>
           <p class="mt-3 text-sm text-on-dark-muted">{t.coaching.orWrite} {en ? SITE.contactEmail : <span class="ltr inline-block">{SITE.contactEmail}</span>}</p>
         </div>
       </div>
@@ -85,7 +94,7 @@ const mail = (subject: string) => `mailto:${SITE.contactEmail}?subject=${encodeU
       <div class="md:col-span-5">
         <p class="text-lg text-body">{t.workshops.text}</p>
         <div class="mt-8">
-          <Button href={mail('Workshop enquiry')} variant="dark" arrow data-cta="coaching-workshop">{t.workshops.cta}</Button>
+          <Button href={workshopForm || mail('Workshop enquiry')} external={!!workshopForm} variant="dark" arrow data-cta="coaching-workshop">{t.workshops.cta}</Button>
         </div>
       </div>
       <ul class="border-t-2 border-ink md:col-span-7">

@@ -167,7 +167,7 @@ export default defineConfig({
       // and never the Persian/Arabic "page not found" pages.
       filter: (page) => {
         const { pathname } = new URL(page);
-        if (/^\/(fa|ar)\/404\/$/.test(pathname) || /^\/((fa|ar)\/)?search\/$/.test(pathname) || pathname === '/og-card/') return false;
+        if (/^\/(fa|ar)\/404\/$/.test(pathname) || /^\/((fa|ar)\/)?search\/$/.test(pathname) || /^\/((fa|ar)\/)?newsletter\/(thanks|confirmed)\/$/.test(pathname) || pathname === '/og-card/') return false;
         return !Object.keys(redirects).some((from) => {
           const prefix = from.replace(/\[slug\]$/, '');
           return from.endsWith('[slug]') ? pathname.startsWith(prefix) : pathname === `${from}/`;

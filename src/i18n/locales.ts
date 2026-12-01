@@ -17,7 +17,7 @@ export const LANGS: Record<Lang, { dir: 'ltr' | 'rtl'; label: string; short: str
 export const LANG_ORDER: Lang[] = ['en', 'fa', 'ar'];
 
 /** English paths that have fa and ar versions. Add a path here when its pages ship. */
-export const TRANSLATED = ['/', '/about/', '/about/resume/', '/balance-wheel/', '/books/', '/coaching/', '/contact/', '/ideas/', '/newsletter/', '/privacy/', '/videos/', '/worksheet/', '/forty-days/', '/values/', '/goals/', '/search/', '/faq/', '/glossary/', '/media/', '/ideas/time-engineering/', '/ideas/self-coaching/', '/ideas/balance/', '/products/'] as const;
+export const TRANSLATED = ['/', '/about/', '/about/resume/', '/balance-wheel/', '/books/', '/coaching/', '/contact/', '/ideas/', '/newsletter/', '/privacy/', '/videos/', '/worksheet/', '/forty-days/', '/values/', '/goals/', '/search/', '/faq/', '/glossary/', '/media/', '/ideas/time-engineering/', '/ideas/self-coaching/', '/ideas/balance/', '/products/', '/newsletter/thanks/', '/newsletter/confirmed/'] as const;
 
 /**
  * Articles that have both a Persian and an Arabic translation

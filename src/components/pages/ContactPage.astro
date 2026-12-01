@@ -8,7 +8,7 @@ import BaseLayout from '@layouts/BaseLayout.astro';
 import PageHero from '@components/PageHero.astro';
 import Section from '@components/Section.astro';
 import Button from '@components/Button.astro';
-import { SITE, YOUTUBE } from '@lib/site';
+import { SITE, YOUTUBE, whatsappHref } from '@lib/site';
 import { CONTACT_COPY } from '../../i18n/small-pages';
 import { localize, type Lang } from '../../i18n/locales';
 
@@ -19,6 +19,8 @@ interface Props {
 const { lang = 'en' } = Astro.props;
 const t = CONTACT_COPY[lang];
 const en = lang === 'en';
+// Roadmap 7: shown only once CONTACT_LINKS.whatsapp is set.
+const whatsapp = whatsappHref(t.whatsappMessage);
 
 const channels = [
   { label: t.labels.email, value: SITE.contactEmail, href: `mailto:${SITE.contactEmail}`, external: false },
@@ -53,6 +55,7 @@ const channels = [
 
     <div class="mt-12 flex flex-wrap gap-3">
       <Button href={`mailto:${SITE.contactEmail}`} variant="dark" arrow data-cta="contact-email">{t.buttons.email}</Button>
+      {whatsapp && <Button href={whatsapp} external variant="secondary" data-cta="contact-whatsapp">{t.buttons.whatsapp}</Button>}
       <Button href={localize('/coaching/', lang)} variant="ghost" arrow data-cta="contact-coaching">{t.buttons.coaching}</Button>
     </div>
   </Section>

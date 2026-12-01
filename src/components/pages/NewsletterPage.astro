@@ -1,7 +1,8 @@
 ---
 /**
  * /newsletter, shared by English, /fa/ and /ar/: what the weekly email is,
- * and the signup. Until an email service is connected (NEWSLETTER.action),
+ * and the signup. Until an email service is connected for the page's
+ * language (NEWSLETTER.actions),
  * the page says plainly that the email is starting soon and offers the
  * worksheet instead. Copy in src/i18n/small-pages.ts.
  */
@@ -10,7 +11,7 @@ import PageHero from '@components/PageHero.astro';
 import Section from '@components/Section.astro';
 import Button from '@components/Button.astro';
 import SignupForm from '@components/SignupForm.astro';
-import { NEWSLETTER } from '@lib/site';
+import { newsletterAction } from '@lib/site';
 import { NEWSLETTER_COPY } from '../../i18n/small-pages';
 import { worksheetHref, digits, type Lang } from '../../i18n/locales';
 
@@ -20,7 +21,7 @@ interface Props {
 
 const { lang = 'en' } = Astro.props;
 const t = NEWSLETTER_COPY[lang];
-const connected = NEWSLETTER.action.length > 0;
+const connected = newsletterAction(lang).length > 0;
 ---
 
 <BaseLayout title={t.title} description={`${t.name}: ${t.promise}`} lang={lang}>

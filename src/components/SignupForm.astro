@@ -1,11 +1,12 @@
 ---
 /**
  * The one email signup form on the site. It renders only when an email
- * service is connected (NEWSLETTER.action in site.ts). Until then it shows
+ * service is connected for the page's language (NEWSLETTER.actions in
+ * site.ts). Until then it shows
  * the fallback slot, or a link to /start, so no form ever goes nowhere.
  */
 import Button from '@components/Button.astro';
-import { NEWSLETTER } from '@lib/site';
+import { NEWSLETTER, newsletterAction } from '@lib/site';
 import { NEWSLETTER_COPY } from '../i18n/small-pages';
 import { worksheetHref, localize, type Lang } from '../i18n/locales';
 
@@ -28,13 +29,14 @@ const FORM = {
 }[lang];
 const cta = ctaProp ?? FORM.cta;
 const promise = lang === 'en' ? NEWSLETTER.promise : NEWSLETTER_COPY[lang].promise;
-const connected = NEWSLETTER.action.length > 0;
+const action = newsletterAction(lang);
+const connected = action.length > 0;
 const dark = tone === 'dark';
 const inputId = `email-${source}`;
 ---
 
 {connected ? (
-  <form action={NEWSLETTER.action} method="post" class={className} data-cta={`signup-${source}`}>
+  <form action={action} method="post" class={className} data-cta={`signup-${source}`}>
     <label for={inputId} class:list={['label mb-3 block', dark ? 'text-on-dark-muted' : 'text-meta']}>{FORM.email}</label>
     <div class:list={['flex flex-col gap-0 border-2 sm:flex-row', dark ? 'border-accent' : 'border-ink']}>
       <input
@@ -47,7 +49,7 @@ const inputId = `email-${source}`;
         dir={lang === 'en' ? undefined : 'ltr'}
         class:list={['min-h-13 min-w-0 flex-1 px-4 text-base outline-none placeholder:opacity-60', dark ? 'bg-ink text-paper' : 'bg-paper text-ink']}
       />
-      {Object.entries(NEWSLETTER.hiddenFields).map(([name, value]) => <input type="hidden" name={name} value={value} />)}
+      {Object.entries(NEWSLETTER.hiddenFields[lang]).map(([name, value]) => <input type="hidden" name={name} value={value} />)}
       <button
         type="submit"
         class:list={['min-h-13 px-6 font-semibold transition-colors', dark ? 'bg-accent text-ink hover:bg-paper' : 'bg-ink text-paper hover:bg-accent-ink']}

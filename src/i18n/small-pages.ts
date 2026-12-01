@@ -18,7 +18,9 @@ type Contact = {
   reasons: string;
   topics: readonly string[];
   labels: { email: string; linkedin: string; youtube: string };
-  buttons: { email: string; coaching: string };
+  buttons: { email: string; coaching: string; whatsapp: string };
+  /** First WhatsApp message, in the page's language. */
+  whatsappMessage: string;
 };
 
 export const CONTACT_COPY: Record<Lang, Contact> = {
@@ -31,7 +33,8 @@ export const CONTACT_COPY: Record<Lang, Contact> = {
     reasons: 'Good reasons to write',
     topics: CONTACT_TOPICS,
     labels: { email: 'Email', linkedin: 'LinkedIn', youtube: 'YouTube' },
-    buttons: { email: 'Email Milad', coaching: 'Coaching and workshops' },
+    buttons: { email: 'Email Milad', coaching: 'Coaching and workshops', whatsapp: 'Message on WhatsApp' },
+    whatsappMessage: 'Hi Milad, I found you on miladebrahimi.me.',
   },
   fa: {
     title: 'تماس',
@@ -42,7 +45,8 @@ export const CONTACT_COPY: Record<Lang, Contact> = {
     reasons: 'دلیل‌های خوب برای نوشتن',
     topics: ['کوچینگ شخصی', 'کارگاه برای تیم‌ها', 'سخنرانی و مصاحبه', 'کتاب‌ها', 'همکاری'],
     labels: { email: 'ایمیل', linkedin: 'لینکدین', youtube: 'یوتیوب' },
-    buttons: { email: 'ایمیل به میلاد', coaching: 'کوچینگ و کارگاه‌ها' },
+    buttons: { email: 'ایمیل به میلاد', coaching: 'کوچینگ و کارگاه‌ها', whatsapp: 'پیام در واتس‌اپ' },
+    whatsappMessage: 'سلام میلاد، از سایت miladebrahimi.me با شما آشنا شدم.',
   },
   ar: {
     title: 'تواصل',
@@ -53,7 +57,8 @@ export const CONTACT_COPY: Record<Lang, Contact> = {
     reasons: 'أسباب جيدة للتواصل',
     topics: ['الكوتشينغ الشخصي', 'ورش عمل للفرق', 'المحاضرات والمقابلات', 'الكتب', 'التعاون'],
     labels: { email: 'البريد الإلكتروني', linkedin: 'لينكدإن', youtube: 'يوتيوب' },
-    buttons: { email: 'راسل ميلاد', coaching: 'الكوتشينغ وورش العمل' },
+    buttons: { email: 'راسل ميلاد', coaching: 'الكوتشينغ وورش العمل', whatsapp: 'راسلني على واتساب' },
+    whatsappMessage: 'مرحبًا ميلاد، تعرّفت عليك من موقع miladebrahimi.me.',
   },
 };
 
@@ -68,6 +73,9 @@ type Newsletter = {
   worksheet: string;
   inside: { kicker: string; heading: string; items: { title: string; line: string }[] };
   noSpam: string;
+  /** After signing up (before confirming) and after confirming: pages the email service redirects to. */
+  thanks: { title: string; heading: string; text: string };
+  confirmed: { title: string; heading: string; text: string; next: string };
 };
 
 export const NEWSLETTER_COPY: Record<Lang, Newsletter> = {
@@ -90,6 +98,17 @@ export const NEWSLETTER_COPY: Record<Lang, Newsletter> = {
       ],
     },
     noSpam: 'No spam, no selling your address. Unsubscribe with one click from any email.',
+    thanks: {
+      title: 'Check your inbox',
+      heading: 'One last step: *check your inbox.*',
+      text: 'I’ve sent you a short email. Press the button in it to confirm your address, and the worksheet will follow. If it isn’t there in a few minutes, look in your spam or promotions folder.',
+    },
+    confirmed: {
+      title: 'You’re in',
+      heading: 'You’re in. *Welcome.*',
+      text: 'Your address is confirmed. The worksheet is on its way to your inbox, and one practical idea from my books follows every Sunday.',
+      next: 'Score your Balance Wheel now',
+    },
   },
   fa: {
     title: 'خبرنامه',
@@ -110,6 +129,17 @@ export const NEWSLETTER_COPY: Record<Lang, Newsletter> = {
       ],
     },
     noSpam: 'بدون اسپم، بدون فروش آدرس ایمیلت. با یک کلیک از هر ایمیل لغو عضویت کن.',
+    thanks: {
+      title: 'صندوق ایمیلت را ببین',
+      heading: 'یک قدم دیگر: *صندوق ایمیلت را ببین.*',
+      text: 'یک ایمیل کوتاه برایت فرستادم. دکمهٔ داخلش را بزن تا آدرست تأیید شود؛ بعد ورک‌شیت می‌رسد. اگر تا چند دقیقهٔ دیگر نیامد، پوشهٔ اسپم یا تبلیغات را هم نگاه کن.',
+    },
+    confirmed: {
+      title: 'عضو شدی',
+      heading: 'عضو شدی. *خوش آمدی.*',
+      text: 'آدرست تأیید شد. ورک‌شیت در راه صندوق ایمیلت است و هر یکشنبه یک ایدهٔ کاربردی از کتاب‌هایم می‌رسد.',
+      next: 'همین حالا به چرخ تعادلت نمره بده',
+    },
   },
   ar: {
     title: 'النشرة البريدية',
@@ -130,6 +160,17 @@ export const NEWSLETTER_COPY: Record<Lang, Newsletter> = {
       ],
     },
     noSpam: 'لا رسائل مزعجة، ولا بيع لعنوانك. ألغِ الاشتراك بنقرة واحدة من أي رسالة.',
+    thanks: {
+      title: 'تفقّد بريدك',
+      heading: 'خطوة أخيرة: *تفقّد بريدك.*',
+      text: 'أرسلت لك رسالة قصيرة. اضغط الزر الذي فيها لتأكيد عنوانك، وستصلك ورقة العمل بعدها. إن لم تصل خلال دقائق، فانظر في مجلد الرسائل المزعجة أو العروض.',
+    },
+    confirmed: {
+      title: 'أنت معنا',
+      heading: 'أنت معنا. *أهلًا بك.*',
+      text: 'تم تأكيد عنوانك. ورقة العمل في طريقها إلى بريدك، وتصلك كل يوم أحد فكرة عملية من كتبي.',
+      next: 'قيّم عجلة توازنك الآن',
+    },
   },
 };
 

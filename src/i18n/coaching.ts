@@ -15,7 +15,7 @@ type Coaching = {
   onPage: string;
   jump: [string, string][];
   app: { kicker: string; heading: string; description: string; bullets: string[]; cta: string; url: string; example: string };
-  coaching: { kicker: string; heading: string; paragraphs: string[]; steps: string[]; cta: string; orWrite: string };
+  coaching: { kicker: string; heading: string; paragraphs: string[]; steps: string[]; cta: string; orWrite: string; book: string };
   workshops: { kicker: string; heading: string; text: string; cta: string; topics: { title: string; line: string }[] };
 };
 
@@ -56,6 +56,7 @@ export const COACHING_COPY: Record<Lang, Coaching> = {
       ],
       cta: 'Apply for coaching',
       orWrite: 'Or write to',
+      book: 'Book a short call',
     },
     workshops: {
       kicker: 'Teams · Muscat, the Gulf, online',
@@ -106,6 +107,7 @@ export const COACHING_COPY: Record<Lang, Coaching> = {
       ],
       cta: 'درخواست کوچینگ',
       orWrite: 'یا بنویس به',
+      book: 'رزرو یک تماس کوتاه',
     },
     workshops: {
       kicker: 'تیم‌ها · مسقط، خلیج فارس، آنلاین',
@@ -156,6 +158,7 @@ export const COACHING_COPY: Record<Lang, Coaching> = {
       ],
       cta: 'قدّم طلب كوتشينغ',
       orWrite: 'أو اكتب إلى',
+      book: 'احجز مكالمة قصيرة',
     },
     workshops: {
       kicker: 'الفرق · مسقط، الخليج، أونلاين',

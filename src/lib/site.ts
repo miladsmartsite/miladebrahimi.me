@@ -93,20 +93,49 @@ export const SOCIAL_LINKS: SocialLink[] = [
 ];
 
 /**
- * Email signup. Leave `action` empty until an email service is connected:
- * the site then never shows a form that goes nowhere. /start gives the
- * worksheet directly, and every "newsletter" call to action points there.
- * To connect a service, paste its embedded-form POST URL into `action` and
- * the name of its email field into `emailField` (plus any required hidden
- * fields). Every signup form on the site reads from here.
+ * Email signup, one form per language so each language has its own list
+ * (roadmap 4). Leave a language's `actions` entry empty until its form
+ * exists: the site then never shows a form that goes nowhere, and /start
+ * (or the Persian/Arabic worksheet) stands in. To connect a service, paste
+ * each form's embedded-form POST URL into `actions`, the name of its email
+ * field into `emailField`, and any required hidden fields per language.
+ * Every signup form on the site reads from here (newsletterAction).
  */
 export const NEWSLETTER = {
   name: 'One idea a week',
   promise: 'One practical idea from my books every Sunday. Five minutes to read. Unsubscribe any time.',
-  action: '',
+  actions: { en: '', fa: '', ar: '' } as Record<'en' | 'fa' | 'ar', string>,
   emailField: 'email',
-  hiddenFields: {} as Record<string, string>,
+  hiddenFields: { en: {}, fa: {}, ar: {} } as Record<'en' | 'fa' | 'ar', Record<string, string>>,
 } as const;
+
+/** The signup form address for a language, or '' while that language has no form yet. */
+export function newsletterAction(lang: 'en' | 'fa' | 'ar'): string {
+  return NEWSLETTER.actions[lang].trim();
+}
+
+/**
+ * Direct contact links (roadmap 7–9). Each stays empty until Milad gives
+ * it, and the button that uses it appears only then.
+ *   whatsapp      international number, digits only (e.g. '9689XXXXXXX'):
+ *                 a WhatsApp button, with a first message in the page's
+ *                 language, on /contact and /coaching
+ *   booking       a Cal.com or Calendly link: "Book a short call" next to
+ *                 the 1:1 coaching application
+ *   workshopForm  a form link (Google Forms, Tally…): the workshop button
+ *                 opens it instead of an email
+ */
+export const CONTACT_LINKS = {
+  whatsapp: '',
+  booking: '',
+  workshopForm: '',
+} as const;
+
+/** A wa.me link with a first message, or '' while no number is set. */
+export function whatsappHref(message: string): string {
+  const number = CONTACT_LINKS.whatsapp.replace(/\D/g, '');
+  return number ? `https://wa.me/${number}?text=${encodeURIComponent(message)}` : '';
+}
 
 /** The free lead magnet. /start is ME Studio's own page on the host (not built by this site); these are links to it. */
 export const WORKSHEET = {

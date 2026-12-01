@@ -8,7 +8,7 @@
 import BaseLayout from '@layouts/BaseLayout.astro';
 import PageHero from '@components/PageHero.astro';
 import Section from '@components/Section.astro';
-import { SITE, NEWSLETTER, gaMeasurementId } from '@lib/site';
+import { SITE, newsletterAction, gaMeasurementId } from '@lib/site';
 import { PRIVACY_COPY } from '../../i18n/small-pages';
 import type { Lang } from '../../i18n/locales';
 
@@ -20,7 +20,7 @@ const { lang = 'en' } = Astro.props;
 const t = PRIVACY_COPY[lang];
 const en = lang === 'en';
 const analytics = gaMeasurementId() !== '';
-const email = NEWSLETTER.action.length > 0;
+const email = newsletterAction(lang).length > 0;
 const iso = en ? {} : { dir: 'ltr', class: 'ltr inline-block' };
 ---
 

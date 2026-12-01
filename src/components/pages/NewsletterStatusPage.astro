@@ -1,0 +1,32 @@
+---
+/**
+ * Where the email service sends people (roadmap 4): /newsletter/thanks/
+ * right after signing up (check your inbox and confirm), and
+ * /newsletter/confirmed/ after pressing the confirmation link. Not for
+ * search (noindex). Copy in NEWSLETTER_COPY (src/i18n/small-pages.ts).
+ */
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHero from '@components/PageHero.astro';
+import Button from '@components/Button.astro';
+import { NEWSLETTER_COPY } from '../../i18n/small-pages';
+import { localize, type Lang } from '../../i18n/locales';
+
+interface Props {
+  kind: 'thanks' | 'confirmed';
+  lang?: Lang;
+}
+
+const { kind, lang = 'en' } = Astro.props;
+const t = NEWSLETTER_COPY[lang];
+const page = kind === 'thanks' ? t.thanks : t.confirmed;
+---
+
+<BaseLayout title={page.title} description={page.text} lang={lang} noindex>
+  <PageHero kicker={t.kicker} title={page.heading} subtitle={page.text}>
+    {kind === 'confirmed' && (
+      <div class="mt-9">
+        <Button href={localize('/balance-wheel/', lang)} arrow data-cta="newsletter-confirmed-wheel">{t.confirmed.next}</Button>
+      </div>
+    )}
+  </PageHero>
+</BaseLayout>
